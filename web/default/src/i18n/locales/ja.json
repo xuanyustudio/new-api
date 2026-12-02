@@ -1,4 +1,4 @@
-﻿{
+{
   "translation": {
     "360": "360",
     "1000": "1000",
@@ -1784,7 +1784,7 @@
     "footer.columns.related.links.oneApi": "1つのAPI",
     "footer.columns.related.title": "関連プロジェクト",
     "footer.defaultCopyright": "すべての権利を留保します。",
-    "footer.new\u0061pi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
+    "footer.newapi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "2025 年 5 月 10 日以降に追加されたチャネルの場合、デプロイ時にモデル名から「.」を削除する必要はありません",
     "For private deployments, format: https://fastgpt.run/api/openapi": "プライベートデプロイメントの場合、形式: https://fastgpt.run/api/openapi",
     "For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.": "VolcEngine プロトコルのサードパーティプロキシでは、公式 API を選択するか、ベース URL の末尾に /api/v3 を追加してください。OpenAI 互換モードは /v1/video/generations を使用します。",
@@ -4530,6 +4530,18 @@
     "Zero retention": "データ保持なし",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V 4",
-    "Zoom": "ズーム"
+    "Zoom": "ズーム",
+    "Upstream Price Sync (Aistarslab)": "上流価格同期（Aistarslab）",
+    "Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.": "OpenAPI の /generation/config から最新価格を取得し、上乗せ後に ModelPrice / 秒課金へ反映します。Aistarslab などのチャネルではモデル自動同期と併用を推奨します。",
+    "Enable upstream price sync": "上流価格同期を有効化",
+    "Periodically sync upstream video/image prices into local pricing": "上流の動画/画像価格を定期的にローカル料金へ同期します",
+    "Price markup percent": "上乗せ率（%）",
+    "e.g. 20 means sell at upstream price × 1.2": "例: 20 は上流価格 × 1.2 で販売",
+    "Price sync interval (minutes)": "価格同期間隔（分）",
+    "Default 60 minutes": "デフォルト 60 分",
+    "Credits per yuan": "1 元あたりのクレジット",
+    "Aistarslab default: 100 credits = 1 CNY": "Aistarslab 既定: 100 クレジット = 1 元",
+    "OpenAPI base URL (optional)": "OpenAPI ベース URL（任意）",
+    "Leave empty to derive from channel API address (/openai → /openapi)": "空ならチャネル API アドレスから導出（/openai → /openapi）"
   }
 }

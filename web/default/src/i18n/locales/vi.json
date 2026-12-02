@@ -1,4 +1,4 @@
-﻿{
+{
   "translation": {
     "360": "360",
     "1000": "1000",
@@ -1784,7 +1784,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Các Dự Án Liên Quan",
     "footer.defaultCopyright": "Bản quyền được bảo lưu.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
+    "footer.newapi.projectAttributionSuffix": "Bản quyền được bảo lưu. Được thiết kế và phát triển bởi các cộng tác viên dự án.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Đối với các kênh được thêm sau ngày 10 tháng 5 năm 2025, không cần loại bỏ \".\" khỏi tên mô hình trong quá trình triển khai",
     "For private deployments, format: https://fastgpt.run/api/openapi": "Đối với các triển khai riêng tư, định dạng: https://fastgpt.run/api/openapi",
     "For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.": "Đối với proxy bên thứ ba dùng giao thức VolcEngine, hãy chọn API chính thức hoặc thêm /api/v3 vào URL cơ sở. Chế độ tương thích OpenAI dùng /v1/video/generations.",
@@ -4530,6 +4530,18 @@
     "Zero retention": "Không lưu dữ liệu",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Upstream Price Sync (Aistarslab)": "Đồng bộ giá upstream (Aistarslab)",
+    "Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.": "Lấy giá realtime từ OpenAPI /generation/config, cộng markup rồi ghi vào ModelPrice / tính phí theo giây. Nên bật kèm tự đồng bộ model cho kênh như Aistarslab.",
+    "Enable upstream price sync": "Bật đồng bộ giá upstream",
+    "Periodically sync upstream video/image prices into local pricing": "Định kỳ đồng bộ giá video/ảnh upstream vào bảng giá nội bộ",
+    "Price markup percent": "Phần trăm markup",
+    "e.g. 20 means sell at upstream price × 1.2": "vd. 20 nghĩa là bán = giá upstream × 1.2",
+    "Price sync interval (minutes)": "Khoảng đồng bộ giá (phút)",
+    "Default 60 minutes": "Mặc định 60 phút",
+    "Credits per yuan": "Credit trên mỗi nhân dân tệ",
+    "Aistarslab default: 100 credits = 1 CNY": "Mặc định Aistarslab: 100 credit = 1 CNY",
+    "OpenAPI base URL (optional)": "OpenAPI base URL (tuỳ chọn)",
+    "Leave empty to derive from channel API address (/openai → /openapi)": "Để trống để suy ra từ địa chỉ API kênh (/openai → /openapi)"
   }
 }

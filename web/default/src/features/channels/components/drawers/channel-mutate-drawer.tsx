@@ -248,7 +248,9 @@ function hasAdvancedSettingsValues(values: ChannelFormValues): boolean {
     Boolean(values.volcengine_asset_group_id?.trim()) ||
     values.upstream_model_update_check_enabled ||
     values.upstream_model_update_auto_sync_enabled ||
-    values.upstream_model_update_ignored_models?.trim()
+    values.upstream_model_update_ignored_models?.trim() ||
+    values.upstream_price_sync_enabled ||
+    Boolean(values.upstream_openapi_base_url?.trim())
   )
 }
 
@@ -408,6 +410,7 @@ export function ChannelMutateDrawer({
   const upstreamModelUpdateCheckEnabled = form.watch(
     'upstream_model_update_check_enabled'
   )
+  const upstreamPriceSyncEnabled = form.watch('upstream_price_sync_enabled')
   const currentSettings = form.watch('settings')
   const {
     unlocked: doubaoApiEditUnlocked,
@@ -3842,6 +3845,169 @@ export function ChannelMutateDrawer({
                                 )}
                               </>
                             )}
+                          </div>
+                        </div>
+
+                        <div className='mt-4 space-y-3 rounded-lg border p-4'>
+                          <SubHeading
+                            title={t('Upstream Price Sync (Aistarslab)')}
+                            icon={<RefreshCw className='h-3.5 w-3.5' />}
+                          />
+                          <FormDescription>
+                            {t(
+                              'Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.'
+                            )}
+                          </FormDescription>
+                          <div className='divide-border space-y-0 divide-y border-y'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_sync_enabled'
+                              render={({ field }) => (
+                                <FormItem className='flex items-center justify-between px-4 py-3'>
+                                  <div className='space-y-0.5'>
+                                    <FormLabel>
+                                      {t('Enable upstream price sync')}
+                                    </FormLabel>
+                                    <FormDescription>
+                                      {t(
+                                        'Periodically sync upstream video/image prices into local pricing'
+                                      )}
+                                    </FormDescription>
+                                  </div>
+                                  <FormControl>
+                                    <Switch
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                          <div className='grid gap-3 sm:grid-cols-2'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_markup_percent'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Price markup percent')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type='number'
+                                      min={0}
+                                      max={1000}
+                                      step='1'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      value={field.value ?? 20}
+                                      onChange={(e) =>
+                                        field.onChange(
+                                          e.target.value === ''
+                                            ? 20
+                                            : Number(e.target.value)
+                                        )
+                                      }
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'e.g. 20 means sell at upstream price × 1.2'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_sync_interval_minutes'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Price sync interval (minutes)')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type='number'
+                                      min={5}
+                                      max={1440}
+                                      step='1'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      value={field.value ?? 60}
+                                      onChange={(e) =>
+                                        field.onChange(
+                                          e.target.value === ''
+                                            ? 60
+                                            : Number(e.target.value)
+                                        )
+                                      }
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t('Default 60 minutes')}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_credits_per_yuan'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Credits per yuan')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type='number'
+                                      min={1}
+                                      step='1'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      value={field.value ?? 100}
+                                      onChange={(e) =>
+                                        field.onChange(
+                                          e.target.value === ''
+                                            ? 100
+                                            : Number(e.target.value)
+                                        )
+                                      }
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'Aistarslab default: 100 credits = 1 CNY'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_openapi_base_url'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('OpenAPI base URL (optional)')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      placeholder='https://api.video.aistarslab.com/openapi'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'Leave empty to derive from channel API address (/openai → /openapi)'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                           </div>
                         </div>
                       </div>

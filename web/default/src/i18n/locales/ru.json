@@ -1,4 +1,4 @@
-﻿{
+{
   "translation": {
     "360": "360",
     "1000": "1000",
@@ -1784,7 +1784,7 @@
     "footer.columns.related.links.oneApi": "Один API",
     "footer.columns.related.title": "Связанные проекты",
     "footer.defaultCopyright": "Все права защищены.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Все права защищены. Разработано участниками проекта.",
+    "footer.newapi.projectAttributionSuffix": "Все права защищены. Разработано участниками проекта.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Для каналов, добавленных после 10 мая 2025 г., не нужно удалять \".\" из имён моделей при развёртывании",
     "For private deployments, format: https://fastgpt.run/api/openapi": "Для частных развертываний, формат: https://fastgpt.run/api/openapi",
     "For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.": "Для сторонних прокси с протоколом VolcEngine выберите официальный API или добавьте /api/v3 к базовому URL. Режим совместимости с OpenAI использует /v1/video/generations.",
@@ -4530,6 +4530,18 @@
     "Zero retention": "Без хранения данных",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Upstream Price Sync (Aistarslab)": "Синхронизация цен апстрима (Aistarslab)",
+    "Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.": "Загружает актуальные цены из OpenAPI /generation/config, применяет наценку и записывает ModelPrice / посекундный биллинг. Рекомендуется вместе с автосинхронизацией моделей для каналов вроде Aistarslab.",
+    "Enable upstream price sync": "Включить синхронизацию цен апстрима",
+    "Periodically sync upstream video/image prices into local pricing": "Периодически синхронизирует цены видео/изображений апстрима в локальный прайсинг",
+    "Price markup percent": "Процент наценки",
+    "e.g. 20 means sell at upstream price × 1.2": "например, 20 = продажа по цене апстрима × 1.2",
+    "Price sync interval (minutes)": "Интервал синхронизации цен (минуты)",
+    "Default 60 minutes": "По умолчанию 60 минут",
+    "Credits per yuan": "Кредитов за юань",
+    "Aistarslab default: 100 credits = 1 CNY": "По умолчанию Aistarslab: 100 кредитов = 1 CNY",
+    "OpenAPI base URL (optional)": "Базовый URL OpenAPI (опционально)",
+    "Leave empty to derive from channel API address (/openai → /openapi)": "Оставьте пустым, чтобы вывести из адреса API канала (/openai → /openapi)"
   }
 }

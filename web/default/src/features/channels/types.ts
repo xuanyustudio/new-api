@@ -114,6 +114,12 @@ export interface ChannelOtherSettings {
   upstream_model_update_ignored_models?: string[]
   upstream_model_update_last_check_time?: number
   upstream_model_update_last_detected_models?: string[]
+  upstream_price_sync_enabled?: boolean
+  upstream_price_markup_percent?: number
+  upstream_price_credits_per_yuan?: number
+  upstream_price_sync_interval_minutes?: number
+  upstream_openapi_base_url?: string
+  upstream_price_sync_last_time?: number
 }
 
 // ============================================================================

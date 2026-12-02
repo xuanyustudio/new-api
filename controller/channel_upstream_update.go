@@ -371,34 +371,48 @@ func checkAndPersistChannelUpstreamModelUpdates(
 
 	pendingAddModels, pendingRemoveModels, fetchErr := collectPendingUpstreamModelChanges(channel, *settings)
 	settings.UpstreamModelUpdateLastCheckTime = now
-	if fetchErr != nil {
-		if err = updateChannelUpstreamModelSettings(channel, *settings, false); err != nil {
-			return false, 0, err
+	if fetchErr == nil {
+		if allowAutoApply && settings.UpstreamModelUpdateAutoSyncEnabled && len(pendingAddModels) > 0 {
+			originModels := normalizeModelNames(channel.GetModels())
+			mergedModels := mergeModelNames(originModels, pendingAddModels)
+			if len(mergedModels) > len(originModels) {
+				channel.Models = strings.Join(mergedModels, ",")
+				autoAdded = len(mergedModels) - len(originModels)
+				modelsChanged = true
+			}
+			settings.UpstreamModelUpdateLastDetectedModels = []string{}
+		} else {
+			settings.UpstreamModelUpdateLastDetectedModels = pendingAddModels
 		}
-		return false, 0, fetchErr
+		settings.UpstreamModelUpdateLastRemovedModels = pendingRemoveModels
 	}
 
-	if allowAutoApply && settings.UpstreamModelUpdateAutoSyncEnabled && len(pendingAddModels) > 0 {
-		originModels := normalizeModelNames(channel.GetModels())
-		mergedModels := mergeModelNames(originModels, pendingAddModels)
-		if len(mergedModels) > len(originModels) {
-			channel.Models = strings.Join(mergedModels, ",")
-			autoAdded = len(mergedModels) - len(originModels)
-			modelsChanged = true
+	if settings.UpstreamPriceSyncEnabled {
+		if _, _, priceErr := service.SyncAistarslabChannelPrices(channel, settings, force); priceErr != nil {
+			common.SysLog(fmt.Sprintf(
+				"upstream price sync failed: channel_id=%d channel_name=%s err=%v",
+				channel.Id, channel.Name, priceErr,
+			))
+			// Keep model-list progress even if price sync fails.
 		}
-		settings.UpstreamModelUpdateLastDetectedModels = []string{}
-	} else {
-		settings.UpstreamModelUpdateLastDetectedModels = pendingAddModels
 	}
-	settings.UpstreamModelUpdateLastRemovedModels = pendingRemoveModels
 
 	if err = updateChannelUpstreamModelSettings(channel, *settings, modelsChanged); err != nil {
+		if fetchErr != nil {
+			return false, autoAdded, fetchErr
+		}
 		return false, autoAdded, err
 	}
 	if modelsChanged {
 		if err = channel.UpdateAbilities(nil); err != nil {
+			if fetchErr != nil {
+				return true, autoAdded, fetchErr
+			}
 			return true, autoAdded, err
 		}
+	}
+	if fetchErr != nil {
+		return modelsChanged, autoAdded, fetchErr
 	}
 	return modelsChanged, autoAdded, nil
 }
@@ -561,17 +575,36 @@ func runChannelUpstreamModelUpdateTaskOnce() {
 			}
 
 			settings := channel.GetOtherSettings()
-			if !settings.UpstreamModelUpdateCheckEnabled {
+			needModelCheck := settings.UpstreamModelUpdateCheckEnabled
+			needPriceSync := settings.UpstreamPriceSyncEnabled
+			if !needModelCheck && !needPriceSync {
 				continue
 			}
 
 			checkedChannels++
-			modelsChanged, autoAdded, err := checkAndPersistChannelUpstreamModelUpdates(channel, &settings, false, true)
-			if err != nil {
-				failedChannels++
-				failedChannelIDs = append(failedChannelIDs, channel.Id)
-				common.SysLog(fmt.Sprintf("upstream model update check failed: channel_id=%d channel_name=%s err=%v", channel.Id, channel.Name, err))
-				continue
+			var (
+				modelsChanged bool
+				autoAdded     int
+				err           error
+			)
+			if needModelCheck {
+				modelsChanged, autoAdded, err = checkAndPersistChannelUpstreamModelUpdates(channel, &settings, false, true)
+				if err != nil {
+					failedChannels++
+					failedChannelIDs = append(failedChannelIDs, channel.Id)
+					common.SysLog(fmt.Sprintf("upstream model update check failed: channel_id=%d channel_name=%s err=%v", channel.Id, channel.Name, err))
+					// Still attempt price sync below when enabled.
+				}
+			} else if needPriceSync {
+				if _, skipped, priceErr := service.SyncAistarslabChannelPrices(channel, &settings, false); priceErr != nil {
+					failedChannels++
+					failedChannelIDs = append(failedChannelIDs, channel.Id)
+					common.SysLog(fmt.Sprintf("upstream price sync failed: channel_id=%d channel_name=%s err=%v", channel.Id, channel.Name, priceErr))
+				} else if !skipped {
+					if saveErr := updateChannelUpstreamModelSettings(channel, settings, false); saveErr != nil {
+						common.SysLog(fmt.Sprintf("persist price sync time failed: channel_id=%d err=%v", channel.Id, saveErr))
+					}
+				}
 			}
 			currentAddModels := normalizeModelNames(settings.UpstreamModelUpdateLastDetectedModels)
 			currentRemoveModels := normalizeModelNames(settings.UpstreamModelUpdateLastRemovedModels)

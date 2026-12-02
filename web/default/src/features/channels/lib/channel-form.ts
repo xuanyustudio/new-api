@@ -89,6 +89,12 @@ export const channelFormSchema = z.object({
   upstream_model_update_check_enabled: z.boolean().optional(),
   upstream_model_update_auto_sync_enabled: z.boolean().optional(),
   upstream_model_update_ignored_models: z.string().optional(),
+  // Aistarslab / OpenAPI price sync
+  upstream_price_sync_enabled: z.boolean().optional(),
+  upstream_price_markup_percent: z.number().min(0).max(1000).optional(),
+  upstream_price_credits_per_yuan: z.number().positive().optional(),
+  upstream_price_sync_interval_minutes: z.number().int().min(5).max(1440).optional(),
+  upstream_openapi_base_url: z.string().optional(),
 })
 
 export type ChannelFormValues = z.infer<typeof channelFormSchema>
@@ -155,6 +161,11 @@ export const CHANNEL_FORM_DEFAULT_VALUES: ChannelFormValues = {
   upstream_model_update_check_enabled: false,
   upstream_model_update_auto_sync_enabled: false,
   upstream_model_update_ignored_models: '',
+  upstream_price_sync_enabled: false,
+  upstream_price_markup_percent: 20,
+  upstream_price_credits_per_yuan: 100,
+  upstream_price_sync_interval_minutes: 60,
+  upstream_openapi_base_url: '',
 }
 
 // ============================================================================
@@ -218,6 +229,11 @@ export function transformChannelToFormDefaults(
   let upstreamModelUpdateCheckEnabled = false
   let upstreamModelUpdateAutoSyncEnabled = false
   let upstreamModelUpdateIgnoredModels = ''
+  let upstreamPriceSyncEnabled = false
+  let upstreamPriceMarkupPercent = 20
+  let upstreamPriceCreditsPerYuan = 100
+  let upstreamPriceSyncIntervalMinutes = 60
+  let upstreamOpenapiBaseUrl = ''
 
   if (channel.settings) {
     try {
@@ -272,6 +288,28 @@ export function transformChannelToFormDefaults(
       )
         ? parsed.upstream_model_update_ignored_models.join(',')
         : ''
+      upstreamPriceSyncEnabled = parsed.upstream_price_sync_enabled === true
+      {
+        const markup = Number(parsed.upstream_price_markup_percent)
+        upstreamPriceMarkupPercent =
+          Number.isFinite(markup) && markup >= 0 ? markup : 20
+      }
+      {
+        const credits = Number(parsed.upstream_price_credits_per_yuan)
+        upstreamPriceCreditsPerYuan =
+          Number.isFinite(credits) && credits > 0 ? credits : 100
+      }
+      {
+        const interval = Number(parsed.upstream_price_sync_interval_minutes)
+        upstreamPriceSyncIntervalMinutes =
+          Number.isFinite(interval) && interval >= 5
+            ? Math.floor(interval)
+            : 60
+      }
+      upstreamOpenapiBaseUrl =
+        typeof parsed.upstream_openapi_base_url === 'string'
+          ? parsed.upstream_openapi_base_url
+          : ''
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('Failed to parse channel settings:', error)
@@ -330,6 +368,11 @@ export function transformChannelToFormDefaults(
     upstream_model_update_check_enabled: upstreamModelUpdateCheckEnabled,
     upstream_model_update_auto_sync_enabled: upstreamModelUpdateAutoSyncEnabled,
     upstream_model_update_ignored_models: upstreamModelUpdateIgnoredModels,
+    upstream_price_sync_enabled: upstreamPriceSyncEnabled,
+    upstream_price_markup_percent: upstreamPriceMarkupPercent,
+    upstream_price_credits_per_yuan: upstreamPriceCreditsPerYuan,
+    upstream_price_sync_interval_minutes: upstreamPriceSyncIntervalMinutes,
+    upstream_openapi_base_url: upstreamOpenapiBaseUrl,
   }
 }
 
@@ -530,6 +573,30 @@ function buildSettingsJSON(formData: ChannelFormValues): string {
     }
     if (typeof settingsObj.upstream_model_update_last_check_time !== 'number') {
       settingsObj.upstream_model_update_last_check_time = 0
+    }
+
+    settingsObj.upstream_price_sync_enabled =
+      formData.upstream_price_sync_enabled === true
+    {
+      const markup = Number(formData.upstream_price_markup_percent)
+      settingsObj.upstream_price_markup_percent =
+        Number.isFinite(markup) && markup >= 0 ? markup : 20
+    }
+    {
+      const credits = Number(formData.upstream_price_credits_per_yuan)
+      settingsObj.upstream_price_credits_per_yuan =
+        Number.isFinite(credits) && credits > 0 ? credits : 100
+    }
+    {
+      const interval = Number(formData.upstream_price_sync_interval_minutes)
+      settingsObj.upstream_price_sync_interval_minutes =
+        Number.isFinite(interval) && interval >= 5 ? Math.floor(interval) : 60
+    }
+    settingsObj.upstream_openapi_base_url = String(
+      formData.upstream_openapi_base_url || ''
+    ).trim()
+    if (typeof settingsObj.upstream_price_sync_last_time !== 'number') {
+      settingsObj.upstream_price_sync_last_time = 0
     }
   }
 

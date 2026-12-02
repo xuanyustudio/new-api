@@ -1,4 +1,4 @@
-﻿{
+{
   "translation": {
     "360": "360",
     "1000": "1000",
@@ -1784,7 +1784,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Projets liés",
     "footer.defaultCopyright": "Tous droits réservés.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
+    "footer.newapi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Pour les canaux ajoutés après le 10 mai 2025, pas besoin de supprimer \".\" des noms de modèles lors du déploiement",
     "For private deployments, format: https://fastgpt.run/api/openapi": "Pour les déploiements privés, format : https://fastgpt.run/api/openapi",
     "For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.": "Pour les proxys tiers utilisant le protocole VolcEngine, choisissez l'API officielle ou ajoutez /api/v3 à l'URL de base. Le mode compatible OpenAI utilise /v1/video/generations.",
@@ -4530,6 +4530,18 @@
     "Zero retention": "Aucune rétention",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Upstream Price Sync (Aistarslab)": "Sync des prix amont (Aistarslab)",
+    "Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.": "Récupère les prix live depuis OpenAPI /generation/config, applique une marge, et écrit ModelPrice / facturation à la seconde. Recommandé avec la sync auto des modèles pour des canaux comme Aistarslab.",
+    "Enable upstream price sync": "Activer la sync des prix amont",
+    "Periodically sync upstream video/image prices into local pricing": "Synchronise périodiquement les prix vidéo/image amont vers la tarification locale",
+    "Price markup percent": "Pourcentage de marge",
+    "e.g. 20 means sell at upstream price × 1.2": "ex. 20 = vente au prix amont × 1.2",
+    "Price sync interval (minutes)": "Intervalle de sync des prix (minutes)",
+    "Default 60 minutes": "Par défaut 60 minutes",
+    "Credits per yuan": "Crédits par yuan",
+    "Aistarslab default: 100 credits = 1 CNY": "Défaut Aistarslab : 100 crédits = 1 CNY",
+    "OpenAPI base URL (optional)": "URL de base OpenAPI (optionnel)",
+    "Leave empty to derive from channel API address (/openai → /openapi)": "Laisser vide pour dériver depuis l’adresse API du canal (/openai → /openapi)"
   }
 }
