@@ -250,7 +250,9 @@ function hasAdvancedSettingsValues(values: ChannelFormValues): boolean {
     values.upstream_model_update_auto_sync_enabled ||
     values.upstream_model_update_ignored_models?.trim() ||
     values.upstream_price_sync_enabled ||
-    Boolean(values.upstream_openapi_base_url?.trim())
+    Boolean(values.upstream_openapi_base_url?.trim()) ||
+    values.upstream_public_alias_enabled ||
+    Boolean(values.upstream_public_alias_prefix?.trim())
   )
 }
 
@@ -411,6 +413,9 @@ export function ChannelMutateDrawer({
     'upstream_model_update_check_enabled'
   )
   const upstreamPriceSyncEnabled = form.watch('upstream_price_sync_enabled')
+  const upstreamPublicAliasEnabled = form.watch(
+    'upstream_public_alias_enabled'
+  )
   const currentSettings = form.watch('settings')
   const {
     unlocked: doubaoApiEditUnlocked,
@@ -4002,6 +4007,118 @@ export function ChannelMutateDrawer({
                                   <FormDescription>
                                     {t(
                                       'Leave empty to derive from channel API address (/openai → /openapi)'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        </div>
+
+                        <div className='mt-4 space-y-3 rounded-lg border p-4'>
+                          <SubHeading
+                            title={t('Public model alias')}
+                            icon={<Eye className='h-3.5 w-3.5' />}
+                          />
+                          <FormDescription>
+                            {t(
+                              'Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2.0-a1b2c3).'
+                            )}
+                          </FormDescription>
+                          <div className='divide-border space-y-0 divide-y border-y'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_public_alias_enabled'
+                              render={({ field }) => (
+                                <FormItem className='flex items-center justify-between px-4 py-3'>
+                                  <div className='space-y-0.5'>
+                                    <FormLabel>
+                                      {t('Enable public model aliases')}
+                                    </FormLabel>
+                                    <FormDescription>
+                                      {t(
+                                        'Expose aliases on /v1/models; map them back to upstream IDs automatically'
+                                      )}
+                                    </FormDescription>
+                                  </div>
+                                  <FormControl>
+                                    <Switch
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                          <div className='grid gap-3 sm:grid-cols-2'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_public_alias_prefix'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Alias prefix')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      placeholder='xc'
+                                      disabled={!upstreamPublicAliasEnabled}
+                                      value={field.value ?? 'xc'}
+                                      onChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'e.g. xc → xc-seedance-2-0-a1b2c3; gz → gz-ch47-seedance-2-0'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_public_alias_style'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Alias style')}
+                                  </FormLabel>
+                                  <Select
+                                    value={field.value ?? 'slug'}
+                                    onValueChange={field.onChange}
+                                    disabled={!upstreamPublicAliasEnabled}
+                                  >
+                                    <FormControl>
+                                      <SelectTrigger>
+                                        <SelectValue
+                                          placeholder={t('Select alias style')}
+                                        />
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent alignItemWithTrigger={false}>
+                                      <SelectGroup>
+                                        <SelectItem value='slug'>
+                                          {t(
+                                            'slug (recommended, hides channel id)'
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value='channel_slug'>
+                                          {t(
+                                            'channel_slug (keeps channel number)'
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value='opaque'>
+                                          {t('opaque (hash only)')}
+                                        </SelectItem>
+                                      </SelectGroup>
+                                    </SelectContent>
+                                  </Select>
+                                  <FormDescription>
+                                    {t(
+                                      'slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing'
                                     )}
                                   </FormDescription>
                                   <FormMessage />

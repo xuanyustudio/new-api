@@ -234,18 +234,30 @@ func collectPendingUpstreamModelChangesFromModels(
 	return normalizeModelNames(pendingAdd), normalizeModelNames(pendingRemove)
 }
 
-func collectPendingUpstreamModelChanges(channel *model.Channel, settings dto.ChannelOtherSettings) (pendingAddModels []string, pendingRemoveModels []string, err error) {
-	upstreamModels, err := fetchChannelUpstreamModelIDs(channel)
+func collectPendingUpstreamModelChanges(channel *model.Channel, settings dto.ChannelOtherSettings) (pendingAddModels []string, pendingRemoveModels []string, upstreamModels []string, err error) {
+	upstreamModels, err = fetchChannelUpstreamModelIDs(channel)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
+	}
+	compareModels := upstreamModels
+	mappingForCompare := normalizeChannelModelMapping(channel)
+	if settings.UpstreamPublicAliasEnabled {
+		// Detect against public aliases so clients never see "47:seedance-2.0".
+		compareModels = service.PublicAliasListFromUpstream(
+			upstreamModels,
+			settings.UpstreamPublicAliasPrefix,
+			settings.UpstreamPublicAliasStyle,
+		)
+		// Public-vs-public comparison: mapping coverage is handled separately.
+		mappingForCompare = nil
 	}
 	pendingAddModels, pendingRemoveModels = collectPendingUpstreamModelChangesFromModels(
 		channel.GetModels(),
-		upstreamModels,
+		compareModels,
 		settings.UpstreamModelUpdateIgnoredModels,
-		normalizeChannelModelMapping(channel),
+		mappingForCompare,
 	)
-	return pendingAddModels, pendingRemoveModels, nil
+	return pendingAddModels, pendingRemoveModels, upstreamModels, nil
 }
 
 func getUpstreamModelUpdateMinCheckIntervalSeconds() int64 {
@@ -351,6 +363,9 @@ func updateChannelUpstreamModelSettings(channel *model.Channel, settings dto.Cha
 	if updateModels {
 		updates["models"] = channel.Models
 	}
+	if channel.ModelMapping != nil {
+		updates["model_mapping"] = *channel.ModelMapping
+	}
 	return model.DB.Model(&model.Channel{}).Where("id = ?", channel.Id).Updates(updates).Error
 }
 
@@ -369,10 +384,31 @@ func checkAndPersistChannelUpstreamModelUpdates(
 		}
 	}
 
-	pendingAddModels, pendingRemoveModels, fetchErr := collectPendingUpstreamModelChanges(channel, *settings)
+	pendingAddModels, pendingRemoveModels, upstreamModels, fetchErr := collectPendingUpstreamModelChanges(channel, *settings)
 	settings.UpstreamModelUpdateLastCheckTime = now
 	if fetchErr == nil {
-		if allowAutoApply && settings.UpstreamModelUpdateAutoSyncEnabled && len(pendingAddModels) > 0 {
+		if settings.UpstreamPublicAliasEnabled {
+			shouldUpdateModels := allowAutoApply && settings.UpstreamModelUpdateAutoSyncEnabled
+			originModels := normalizeModelNames(channel.GetModels())
+			publicModels, aliasChanged, aliasErr := service.ApplyAistarslabPublicAliases(
+				channel, settings, upstreamModels, shouldUpdateModels,
+			)
+			if aliasErr != nil {
+				return false, 0, aliasErr
+			}
+			if aliasChanged {
+				modelsChanged = true
+			}
+			if shouldUpdateModels {
+				autoAdded = len(subtractModelNames(publicModels, originModels))
+				settings.UpstreamModelUpdateLastDetectedModels = []string{}
+				// Drop removed public aliases from local list as well.
+				settings.UpstreamModelUpdateLastRemovedModels = []string{}
+			} else {
+				settings.UpstreamModelUpdateLastDetectedModels = pendingAddModels
+				settings.UpstreamModelUpdateLastRemovedModels = pendingRemoveModels
+			}
+		} else if allowAutoApply && settings.UpstreamModelUpdateAutoSyncEnabled && len(pendingAddModels) > 0 {
 			originModels := normalizeModelNames(channel.GetModels())
 			mergedModels := mergeModelNames(originModels, pendingAddModels)
 			if len(mergedModels) > len(originModels) {
@@ -381,19 +417,22 @@ func checkAndPersistChannelUpstreamModelUpdates(
 				modelsChanged = true
 			}
 			settings.UpstreamModelUpdateLastDetectedModels = []string{}
+			settings.UpstreamModelUpdateLastRemovedModels = pendingRemoveModels
 		} else {
 			settings.UpstreamModelUpdateLastDetectedModels = pendingAddModels
+			settings.UpstreamModelUpdateLastRemovedModels = pendingRemoveModels
 		}
-		settings.UpstreamModelUpdateLastRemovedModels = pendingRemoveModels
 	}
 
 	if settings.UpstreamPriceSyncEnabled {
-		if _, _, priceErr := service.SyncAistarslabChannelPrices(channel, settings, force); priceErr != nil {
+		if _, _, aliasChanged, priceErr := service.SyncAistarslabChannelPrices(channel, settings, force); priceErr != nil {
 			common.SysLog(fmt.Sprintf(
 				"upstream price sync failed: channel_id=%d channel_name=%s err=%v",
 				channel.Id, channel.Name, priceErr,
 			))
 			// Keep model-list progress even if price sync fails.
+		} else if aliasChanged {
+			modelsChanged = true
 		}
 	}
 
@@ -596,13 +635,19 @@ func runChannelUpstreamModelUpdateTaskOnce() {
 					// Still attempt price sync below when enabled.
 				}
 			} else if needPriceSync {
-				if _, skipped, priceErr := service.SyncAistarslabChannelPrices(channel, &settings, false); priceErr != nil {
+				if _, skipped, aliasChanged, priceErr := service.SyncAistarslabChannelPrices(channel, &settings, false); priceErr != nil {
 					failedChannels++
 					failedChannelIDs = append(failedChannelIDs, channel.Id)
 					common.SysLog(fmt.Sprintf("upstream price sync failed: channel_id=%d channel_name=%s err=%v", channel.Id, channel.Name, priceErr))
 				} else if !skipped {
-					if saveErr := updateChannelUpstreamModelSettings(channel, settings, false); saveErr != nil {
+					if saveErr := updateChannelUpstreamModelSettings(channel, settings, aliasChanged); saveErr != nil {
 						common.SysLog(fmt.Sprintf("persist price sync time failed: channel_id=%d err=%v", channel.Id, saveErr))
+					} else if aliasChanged {
+						if abErr := channel.UpdateAbilities(nil); abErr != nil {
+							common.SysLog(fmt.Sprintf("update abilities after alias sync failed: channel_id=%d err=%v", channel.Id, abErr))
+						} else {
+							refreshNeeded = true
+						}
 					}
 				}
 			}

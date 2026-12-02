@@ -371,21 +371,22 @@ func ApplyAistarslabSyncedPrices(prices []SyncedAistarslabPrice) (updated int, e
 }
 
 // SyncAistarslabChannelPrices fetches upstream config and applies marked-up prices for one channel.
-func SyncAistarslabChannelPrices(channel *model.Channel, settings *dto.ChannelOtherSettings, force bool) (updated int, skipped bool, err error) {
+// aliasChanged is true when public alias mapping/models were updated on the channel.
+func SyncAistarslabChannelPrices(channel *model.Channel, settings *dto.ChannelOtherSettings, force bool) (updated int, skipped bool, aliasChanged bool, err error) {
 	if channel == nil || settings == nil || !settings.UpstreamPriceSyncEnabled {
-		return 0, true, nil
+		return 0, true, false, nil
 	}
 	now := common.GetTimestamp()
 	intervalMin := NormalizeAistarslabPriceSyncIntervalMinutes(settings.UpstreamPriceSyncIntervalMinutes)
 	if !force && settings.UpstreamPriceSyncLastTime > 0 &&
 		now-settings.UpstreamPriceSyncLastTime < int64(intervalMin)*60 {
-		return 0, true, nil
+		return 0, true, false, nil
 	}
 
 	openapiBase := DeriveAistarslabOpenAPIBase(channel.GetBaseURL(), settings.UpstreamOpenAPIBaseURL)
 	key, _, apiErr := channel.GetNextEnabledKey()
 	if apiErr != nil {
-		return 0, false, fmt.Errorf("get channel key: %w", apiErr)
+		return 0, false, false, fmt.Errorf("get channel key: %w", apiErr)
 	}
 	proxy := ""
 	if channel.GetSetting().Proxy != "" {
@@ -394,17 +395,37 @@ func SyncAistarslabChannelPrices(channel *model.Channel, settings *dto.ChannelOt
 
 	cfg, err := fetchAistarslabGenerationConfig(openapiBase, key, proxy)
 	if err != nil {
-		return 0, false, err
+		return 0, false, false, err
 	}
 	prices := BuildAistarslabSyncedPrices(
 		cfg,
 		settings.UpstreamPriceMarkupPercent,
 		settings.UpstreamPriceCreditsPerYuan,
 	)
+
+	upstreamIDs := make([]string, 0, len(prices))
+	for _, p := range prices {
+		upstreamIDs = append(upstreamIDs, p.ModelID)
+	}
+	if settings.UpstreamPublicAliasEnabled {
+		// Price sync owns models when alias is on: public names only.
+		var aliasErr error
+		_, aliasChanged, aliasErr = ApplyAistarslabPublicAliases(channel, settings, upstreamIDs, true)
+		if aliasErr != nil {
+			return 0, false, false, aliasErr
+		}
+		_, upstreamToPublic := BuildAistarslabAliasMaps(
+			upstreamIDs,
+			settings.UpstreamPublicAliasPrefix,
+			settings.UpstreamPublicAliasStyle,
+		)
+		prices = RemapAistarslabPricesToPublicAliases(prices, upstreamToPublic)
+	}
+
 	updated, err = ApplyAistarslabSyncedPrices(prices)
 	if err != nil {
-		return 0, false, err
+		return 0, false, aliasChanged, err
 	}
 	settings.UpstreamPriceSyncLastTime = now
-	return updated, false, nil
+	return updated, false, aliasChanged, nil
 }

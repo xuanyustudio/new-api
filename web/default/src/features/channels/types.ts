@@ -120,6 +120,9 @@ export interface ChannelOtherSettings {
   upstream_price_sync_interval_minutes?: number
   upstream_openapi_base_url?: string
   upstream_price_sync_last_time?: number
+  upstream_public_alias_enabled?: boolean
+  upstream_public_alias_prefix?: string
+  upstream_public_alias_style?: 'slug' | 'channel_slug' | 'opaque'
 }
 
 // ============================================================================

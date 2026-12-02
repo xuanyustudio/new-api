@@ -95,6 +95,11 @@ export const channelFormSchema = z.object({
   upstream_price_credits_per_yuan: z.number().positive().optional(),
   upstream_price_sync_interval_minutes: z.number().int().min(5).max(1440).optional(),
   upstream_openapi_base_url: z.string().optional(),
+  upstream_public_alias_enabled: z.boolean().optional(),
+  upstream_public_alias_prefix: z.string().optional(),
+  upstream_public_alias_style: z
+    .enum(['slug', 'channel_slug', 'opaque'])
+    .optional(),
 })
 
 export type ChannelFormValues = z.infer<typeof channelFormSchema>
@@ -166,6 +171,9 @@ export const CHANNEL_FORM_DEFAULT_VALUES: ChannelFormValues = {
   upstream_price_credits_per_yuan: 100,
   upstream_price_sync_interval_minutes: 60,
   upstream_openapi_base_url: '',
+  upstream_public_alias_enabled: false,
+  upstream_public_alias_prefix: 'xc',
+  upstream_public_alias_style: 'slug',
 }
 
 // ============================================================================
@@ -234,6 +242,9 @@ export function transformChannelToFormDefaults(
   let upstreamPriceCreditsPerYuan = 100
   let upstreamPriceSyncIntervalMinutes = 60
   let upstreamOpenapiBaseUrl = ''
+  let upstreamPublicAliasEnabled = false
+  let upstreamPublicAliasPrefix = 'xc'
+  let upstreamPublicAliasStyle: 'slug' | 'channel_slug' | 'opaque' = 'slug'
 
   if (channel.settings) {
     try {
@@ -310,6 +321,20 @@ export function transformChannelToFormDefaults(
         typeof parsed.upstream_openapi_base_url === 'string'
           ? parsed.upstream_openapi_base_url
           : ''
+      upstreamPublicAliasEnabled =
+        parsed.upstream_public_alias_enabled === true
+      upstreamPublicAliasPrefix =
+        typeof parsed.upstream_public_alias_prefix === 'string' &&
+        parsed.upstream_public_alias_prefix.trim()
+          ? parsed.upstream_public_alias_prefix.trim()
+          : 'xc'
+      if (
+        parsed.upstream_public_alias_style === 'channel_slug' ||
+        parsed.upstream_public_alias_style === 'opaque' ||
+        parsed.upstream_public_alias_style === 'slug'
+      ) {
+        upstreamPublicAliasStyle = parsed.upstream_public_alias_style
+      }
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('Failed to parse channel settings:', error)
@@ -373,6 +398,9 @@ export function transformChannelToFormDefaults(
     upstream_price_credits_per_yuan: upstreamPriceCreditsPerYuan,
     upstream_price_sync_interval_minutes: upstreamPriceSyncIntervalMinutes,
     upstream_openapi_base_url: upstreamOpenapiBaseUrl,
+    upstream_public_alias_enabled: upstreamPublicAliasEnabled,
+    upstream_public_alias_prefix: upstreamPublicAliasPrefix,
+    upstream_public_alias_style: upstreamPublicAliasStyle,
   }
 }
 
@@ -598,6 +626,17 @@ function buildSettingsJSON(formData: ChannelFormValues): string {
     if (typeof settingsObj.upstream_price_sync_last_time !== 'number') {
       settingsObj.upstream_price_sync_last_time = 0
     }
+
+    settingsObj.upstream_public_alias_enabled =
+      formData.upstream_public_alias_enabled === true
+    settingsObj.upstream_public_alias_prefix = String(
+      formData.upstream_public_alias_prefix || 'xc'
+    ).trim() || 'xc'
+    settingsObj.upstream_public_alias_style =
+      formData.upstream_public_alias_style === 'channel_slug' ||
+      formData.upstream_public_alias_style === 'opaque'
+        ? formData.upstream_public_alias_style
+        : 'slug'
   }
 
   return JSON.stringify(settingsObj)

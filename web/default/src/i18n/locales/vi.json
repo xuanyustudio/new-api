@@ -4542,6 +4542,18 @@
     "Credits per yuan": "Credit trên mỗi nhân dân tệ",
     "Aistarslab default: 100 credits = 1 CNY": "Mặc định Aistarslab: 100 credit = 1 CNY",
     "OpenAPI base URL (optional)": "OpenAPI base URL (tuỳ chọn)",
-    "Leave empty to derive from channel API address (/openai → /openapi)": "Để trống để suy ra từ địa chỉ API kênh (/openai → /openapi)"
+    "Leave empty to derive from channel API address (/openai → /openapi)": "Để trống để suy ra từ địa chỉ API kênh (/openai → /openapi)",
+    "Public model alias": "Bí danh mô hình công khai",
+    "Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2-0-a1b2c3).": "Ẩn ID upstream như 47:seedance-2.0 sau bí danh công khai ghi vào model mapping. Khuyến nghị: slug (vd. xc-seedance-2.0-a1b2c3).",
+    "Enable public model aliases": "Bật bí danh mô hình công khai",
+    "Expose aliases on /v1/models; map them back to upstream IDs automatically": "Chỉ lộ bí danh trên /v1/models; tự map lại sang ID upstream",
+    "Alias prefix": "Tiền tố bí danh",
+    "e.g. xc → xc-seedance-2-0-a1b2c3; gz → gz-ch47-seedance-2-0": "vd. xc → xc-seedance-2.0-a1b2c3; gz → gz-ch47-seedance-2.0",
+    "Alias style": "Kiểu bí danh",
+    "Select alias style": "Chọn kiểu bí danh",
+    "slug (recommended, hides channel id)": "slug (khuyến nghị, ẩn id kênh)",
+    "channel_slug (keeps channel number)": "channel_slug (giữ số kênh)",
+    "opaque (hash only)": "opaque (chỉ hash)",
+    "slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing": "slug ẩn 47:; channel_slug ≈ gz-ch47-seedance-2.0; opaque tiết lộ ít nhất"
   }
 }

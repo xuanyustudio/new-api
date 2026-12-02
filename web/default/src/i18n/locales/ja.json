@@ -4542,6 +4542,18 @@
     "Credits per yuan": "1 元あたりのクレジット",
     "Aistarslab default: 100 credits = 1 CNY": "Aistarslab 既定: 100 クレジット = 1 元",
     "OpenAPI base URL (optional)": "OpenAPI ベース URL（任意）",
-    "Leave empty to derive from channel API address (/openai → /openapi)": "空ならチャネル API アドレスから導出（/openai → /openapi）"
+    "Leave empty to derive from channel API address (/openai → /openapi)": "空ならチャネル API アドレスから導出（/openai → /openapi）",
+    "Public model alias": "公開モデル別名",
+    "Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2-0-a1b2c3).": "47:seedance-2.0 のような上流 ID を公開別名で隠し、モデルマッピングへ自動書き込み。推奨: slug（例 xc-seedance-2.0-a1b2c3）。",
+    "Enable public model aliases": "公開モデル別名を有効化",
+    "Expose aliases on /v1/models; map them back to upstream IDs automatically": "/v1/models には別名のみ公開し、上流 ID へ自動マップ",
+    "Alias prefix": "別名プレフィックス",
+    "e.g. xc → xc-seedance-2-0-a1b2c3; gz → gz-ch47-seedance-2-0": "例: xc → xc-seedance-2.0-a1b2c3；gz → gz-ch47-seedance-2.0",
+    "Alias style": "別名スタイル",
+    "Select alias style": "別名スタイルを選択",
+    "slug (recommended, hides channel id)": "slug（推奨、チャネル ID を隠す）",
+    "channel_slug (keeps channel number)": "channel_slug（チャネル番号を残す）",
+    "opaque (hash only)": "opaque（ハッシュのみ）",
+    "slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing": "slug は 47: を隠す；channel_slug ≈ gz-ch47-seedance-2.0；opaque が最も秘匿"
   }
 }

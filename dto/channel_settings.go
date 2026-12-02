@@ -48,6 +48,10 @@ type ChannelOtherSettings struct {
 	UpstreamPriceSyncIntervalMinutes  int     `json:"upstream_price_sync_interval_minutes,omitempty"`  // 价格同步间隔（分钟），默认 60
 	UpstreamOpenAPIBaseURL            string  `json:"upstream_openapi_base_url,omitempty"`             // 原生 OpenAPI Base，空则由 openai 地址推导
 	UpstreamPriceSyncLastTime         int64   `json:"upstream_price_sync_last_time,omitempty"`         // 上次价格同步时间
+	// 对外模型别名：隐藏上游 47:seedance-2.0 这类 ID，写入 model_mapping
+	UpstreamPublicAliasEnabled bool   `json:"upstream_public_alias_enabled,omitempty"`
+	UpstreamPublicAliasPrefix  string `json:"upstream_public_alias_prefix,omitempty"` // 默认 xc
+	UpstreamPublicAliasStyle   string `json:"upstream_public_alias_style,omitempty"`  // slug|channel_slug|opaque
 	VolcengineVideoAPIStyle               string        `json:"volcengine_video_api_style,omitempty"`                 // 火山视频 API 协议：auto / official / openai
 	VolcengineAssetAuth                   *bool         `json:"volcengine_asset_auth,omitempty"`                      // 火山/星辰视频：创建前把媒体 URL 换成 asset://
 	VolcengineAssetGroupID                string        `json:"volcengine_asset_group_id,omitempty"`                  // 素材组 ID；空则按渠道自动创建并复用

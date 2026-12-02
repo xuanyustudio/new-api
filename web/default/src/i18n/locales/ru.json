@@ -4542,6 +4542,18 @@
     "Credits per yuan": "Кредитов за юань",
     "Aistarslab default: 100 credits = 1 CNY": "По умолчанию Aistarslab: 100 кредитов = 1 CNY",
     "OpenAPI base URL (optional)": "Базовый URL OpenAPI (опционально)",
-    "Leave empty to derive from channel API address (/openai → /openapi)": "Оставьте пустым, чтобы вывести из адреса API канала (/openai → /openapi)"
+    "Leave empty to derive from channel API address (/openai → /openapi)": "Оставьте пустым, чтобы вывести из адреса API канала (/openai → /openapi)",
+    "Public model alias": "Публичный псевдоним модели",
+    "Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2-0-a1b2c3).": "Скрывать upstream ID вроде 47:seedance-2.0 за публичными псевдонимами в model mapping. Рекомендуется slug (напр. xc-seedance-2.0-a1b2c3).",
+    "Enable public model aliases": "Включить публичные псевдонимы моделей",
+    "Expose aliases on /v1/models; map them back to upstream IDs automatically": "Показывать псевдонимы в /v1/models и автоматически маппить обратно на upstream ID",
+    "Alias prefix": "Префикс псевдонима",
+    "e.g. xc → xc-seedance-2-0-a1b2c3; gz → gz-ch47-seedance-2-0": "напр. xc → xc-seedance-2.0-a1b2c3; gz → gz-ch47-seedance-2.0",
+    "Alias style": "Стиль псевдонима",
+    "Select alias style": "Выберите стиль псевдонима",
+    "slug (recommended, hides channel id)": "slug (рекомендуется, скрывает id канала)",
+    "channel_slug (keeps channel number)": "channel_slug (сохраняет номер канала)",
+    "opaque (hash only)": "opaque (только хеш)",
+    "slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing": "slug скрывает 47:; channel_slug ≈ gz-ch47-seedance-2.0; opaque раскрывает меньше всего"
   }
 }

@@ -4542,6 +4542,18 @@
     "Credits per yuan": "Crédits par yuan",
     "Aistarslab default: 100 credits = 1 CNY": "Défaut Aistarslab : 100 crédits = 1 CNY",
     "OpenAPI base URL (optional)": "URL de base OpenAPI (optionnel)",
-    "Leave empty to derive from channel API address (/openai → /openapi)": "Laisser vide pour dériver depuis l’adresse API du canal (/openai → /openapi)"
+    "Leave empty to derive from channel API address (/openai → /openapi)": "Laisser vide pour dériver depuis l’adresse API du canal (/openai → /openapi)",
+    "Public model alias": "Alias de modèle public",
+    "Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2-0-a1b2c3).": "Masquer les ID amont comme 47:seedance-2.0 derrière des alias publics écrits dans le mapping. Style recommandé : slug (ex. xc-seedance-2.0-a1b2c3).",
+    "Enable public model aliases": "Activer les alias de modèles publics",
+    "Expose aliases on /v1/models; map them back to upstream IDs automatically": "Exposer les alias sur /v1/models ; les remapper automatiquement vers les ID amont",
+    "Alias prefix": "Préfixe d’alias",
+    "e.g. xc → xc-seedance-2-0-a1b2c3; gz → gz-ch47-seedance-2-0": "ex. xc → xc-seedance-2.0-a1b2c3 ; gz → gz-ch47-seedance-2.0",
+    "Alias style": "Style d’alias",
+    "Select alias style": "Choisir le style d’alias",
+    "slug (recommended, hides channel id)": "slug (recommandé, masque l’id canal)",
+    "channel_slug (keeps channel number)": "channel_slug (conserve le numéro de canal)",
+    "opaque (hash only)": "opaque (hash uniquement)",
+    "slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing": "slug masque 47: ; channel_slug ≈ gz-ch47-seedance-2.0 ; opaque révèle le moins"
   }
 }
