@@ -14,10 +14,11 @@ import (
 )
 
 const (
-	AistarslabAliasStyleSlug        = "slug"         // xc-seedance-2-0-a1b2c3（推荐）
-	AistarslabAliasStyleChannelSlug = "channel_slug" // xc-ch47-seedance-2-0
+	AistarslabAliasStyleSlug        = "slug"         // xc-seedance-2.0-d8（推荐）
+	AistarslabAliasStyleChannelSlug = "channel_slug" // xc-ch47-seedance-2.0
 	AistarslabAliasStyleOpaque      = "opaque"       // xc-a1b2c3d4e5f6（最不暴露）
 	DefaultAistarslabAliasPrefix    = "xc"
+	DefaultAistarslabAliasHashLen   = 2 // slug 尾部短哈希位数
 )
 
 var nonAliasSafe = regexp.MustCompile(`[^a-zA-Z0-9._-]+`)
@@ -72,7 +73,7 @@ func shortAliasHash(upstreamID string, n int) string {
 	sum := sha256.Sum256([]byte(strings.TrimSpace(upstreamID)))
 	hexStr := hex.EncodeToString(sum[:])
 	if n <= 0 {
-		n = 6
+		n = DefaultAistarslabAliasHashLen
 	}
 	if n > len(hexStr) {
 		n = len(hexStr)
@@ -100,7 +101,7 @@ func BuildAistarslabPublicAlias(upstreamID, prefix, style string) string {
 	}
 	channelPart = strings.TrimSpace(channelPart)
 	modelSlug := sanitizeAliasModelPart(modelPart)
-	hash6 := shortAliasHash(upstreamID, 6)
+	hashShort := shortAliasHash(upstreamID, DefaultAistarslabAliasHashLen)
 	hash12 := shortAliasHash(upstreamID, 12)
 
 	switch style {
@@ -110,7 +111,7 @@ func BuildAistarslabPublicAlias(upstreamID, prefix, style string) string {
 		ch := sanitizeAliasModelPart(channelPart)
 		return fmt.Sprintf("%s-ch%s-%s", prefix, ch, modelSlug)
 	default:
-		return fmt.Sprintf("%s-%s-%s", prefix, modelSlug, hash6)
+		return fmt.Sprintf("%s-%s-%s", prefix, modelSlug, hashShort)
 	}
 }
 
@@ -129,15 +130,15 @@ func BuildAistarslabAliasMaps(upstreamIDs []string, prefix, style string) (publi
 		if pub == "" {
 			continue
 		}
-		// Collision guard: append more hash digits.
+		// Collision guard: widen hash digits when 2-char suffix collides.
 		base := pub
 		if _, exists := usedPublic[pub]; exists && publicToUpstream[pub] != up {
-			pub = base + "-" + shortAliasHash(up, 4)
+			pub = base + "-" + shortAliasHash(up, 2) // e.g. ...-d8-ab
 			for i := 0; i < 8; i++ {
 				if _, exists := usedPublic[pub]; !exists {
 					break
 				}
-				pub = base + "-" + shortAliasHash(up+fmt.Sprintf(":%d", i), 6)
+				pub = base + "-" + shortAliasHash(up+fmt.Sprintf(":%d", i), 4)
 			}
 		}
 		usedPublic[pub] = struct{}{}

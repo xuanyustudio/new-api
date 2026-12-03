@@ -4023,7 +4023,7 @@ export function ChannelMutateDrawer({
                           />
                           <FormDescription>
                             {t(
-                              'Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2.0-a1b2c3).'
+                              'Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2.0-d8).'
                             )}
                           </FormDescription>
                           <div className='divide-border space-y-0 divide-y border-y'>
@@ -4071,7 +4071,7 @@ export function ChannelMutateDrawer({
                                   </FormControl>
                                   <FormDescription>
                                     {t(
-                                      'e.g. xc → xc-seedance-2-0-a1b2c3; gz → gz-ch47-seedance-2-0'
+                                      'e.g. xc → xc-seedance-2.0-d8; gz → gz-ch47-seedance-2.0'
                                     )}
                                   </FormDescription>
                                   <FormMessage />

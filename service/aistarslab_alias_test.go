@@ -12,6 +12,10 @@ func TestBuildAistarslabPublicAliasStyles(t *testing.T) {
 	if !strings.HasPrefix(slug, "xc-seedance-2.0-") {
 		t.Fatalf("slug=%q", slug)
 	}
+	suffix := strings.TrimPrefix(slug, "xc-seedance-2.0-")
+	if len(suffix) != DefaultAistarslabAliasHashLen {
+		t.Fatalf("slug hash len=%d want %d, slug=%q", len(suffix), DefaultAistarslabAliasHashLen, slug)
+	}
 	if strings.Contains(slug, ":") {
 		t.Fatalf("slug must not contain colon: %q", slug)
 	}
