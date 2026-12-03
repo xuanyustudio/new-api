@@ -155,7 +155,9 @@ const Home = () => {
         onClose={() => setNoticeVisible(false)}
         isMobile={isMobile}
       />
-      {homePageContentLoaded && homePageContent === '' ? (
+      {!homePageContentLoaded ? (
+        <div className='w-full min-h-[400px]' />
+      ) : homePageContent === '' ? (
         <div className='w-full overflow-x-hidden'>
           {/* Banner 部分 */}
           <div className='w-full border-b border-semi-color-border min-h-[500px] md:min-h-[600px] lg:min-h-[700px] relative overflow-x-hidden'>
@@ -239,16 +241,21 @@ const Home = () => {
                       {statusState.status.version}
                     </Button>
                   ) : (
-                    docsLink && (
+                    <Link
+                      to={
+                        docsLink && docsLink.trim().startsWith('/')
+                          ? docsLink.trim()
+                          : '/about'
+                      }
+                    >
                       <Button
                         size={isMobile ? 'default' : 'large'}
                         className='flex items-center !rounded-3xl px-6 py-2'
                         icon={<IconFile />}
-                        onClick={() => window.open(docsLink, '_blank')}
                       >
                         {t('工作台')}
                       </Button>
-                    )
+                    </Link>
                   )}
                 </div>
 
@@ -343,7 +350,7 @@ const Home = () => {
             />
           ) : (
             <div
-              className='mt-[60px]'
+              className='mt-[60px] px-4 md:px-8 pb-12 max-w-5xl mx-auto text-semi-color-text-0 [&_a]:text-semi-color-primary [&_pre]:bg-semi-color-fill-0 [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_code]:text-sm [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:mt-8 [&_h2]:mb-3 [&_p]:my-3 [&_li]:my-1 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_th]:border [&_td]:border-semi-color-border [&_th]:border-semi-color-border [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2'
               dangerouslySetInnerHTML={{ __html: homePageContent }}
             />
           )}
