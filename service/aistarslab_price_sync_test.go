@@ -23,13 +23,18 @@ func TestDeriveAistarslabOpenAPIBase(t *testing.T) {
 }
 
 func TestCreditsToModelPrice(t *testing.T) {
-	// 52 credits / 100 * 1.2 = 0.624
-	got := creditsToModelPrice(52, 100, 20)
+	// 52 credits / 100 * 1.2 = 0.624 CNY; rate=1 → 0.624 USD
+	got := creditsToModelPrice(52, 100, 20, 1)
 	if got != 0.624 {
 		t.Fatalf("got %v want 0.624", got)
 	}
-	if creditsToModelPrice(0, 100, 20) != 0 {
+	if creditsToModelPrice(0, 100, 20, 1) != 0 {
 		t.Fatal("zero credits should be 0")
+	}
+	// 8 credits / 100 * 1.2 = 0.096 CNY; ÷ 7.3 ≈ 0.013151 USD (display ¥0.096)
+	got = creditsToModelPrice(8, 100, 20, 7.3)
+	if got != 0.013151 {
+		t.Fatalf("got %v want 0.013151", got)
 	}
 }
 
@@ -65,7 +70,7 @@ func TestBuildAistarslabSyncedPrices(t *testing.T) {
 		},
 	}
 
-	prices := BuildAistarslabSyncedPrices(cfg, 20, 100)
+	prices := BuildAistarslabSyncedPrices(cfg, 20, 100, 1)
 	if len(prices) != 2 {
 		t.Fatalf("len=%d want 2", len(prices))
 	}

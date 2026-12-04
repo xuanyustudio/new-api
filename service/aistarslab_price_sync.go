@@ -14,6 +14,7 @@ import (
 	"github.com/QuantumNous/new-api/dto"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/setting/billing_setting"
+	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 )
 
@@ -137,25 +138,40 @@ func NormalizeAistarslabPriceSyncIntervalMinutes(v int) int {
 	return v
 }
 
-func creditsToModelPrice(credits int, creditsPerYuan, markupPercent float64) float64 {
+// creditsToModelPrice converts upstream credits into new-api ModelPrice (USD).
+// Flow: credits → CNY (creditsPerYuan) → apply markup → USD (÷ usdExchangeRate).
+// Frontends that display CNY multiply ModelPrice by USDExchangeRate again; writing
+// CNY directly here would over-convert (e.g. ¥0.096 shown as ¥0.70 when rate=7.3).
+func creditsToModelPrice(credits int, creditsPerYuan, markupPercent, usdExchangeRate float64) float64 {
 	if credits <= 0 {
 		return 0
 	}
+	if creditsPerYuan <= 0 {
+		creditsPerYuan = DefaultAistarslabCreditsPerYuan
+	}
+	if usdExchangeRate <= 0 {
+		usdExchangeRate = 1
+	}
 	yuan := float64(credits) / creditsPerYuan
-	price := yuan * (1 + markupPercent/100)
-	return math.Round(price*1e6) / 1e6
+	cny := yuan * (1 + markupPercent/100)
+	usd := cny / usdExchangeRate
+	return math.Round(usd*1e6) / 1e6
 }
 
 func BuildAistarslabSyncedPrices(
 	cfg *aistarslabGenerationConfigResponse,
 	markupPercent float64,
 	creditsPerYuan float64,
+	usdExchangeRate float64,
 ) []SyncedAistarslabPrice {
 	if cfg == nil {
 		return nil
 	}
 	markupPercent = NormalizeAistarslabPriceMarkupPercent(markupPercent)
 	creditsPerYuan = NormalizeAistarslabCreditsPerYuan(creditsPerYuan)
+	if usdExchangeRate <= 0 {
+		usdExchangeRate = 1
+	}
 
 	out := make([]SyncedAistarslabPrice, 0)
 	appendConfigs := func(list []aistarslabChannelConfig) {
@@ -186,7 +202,7 @@ func BuildAistarslabSyncedPrices(
 				)
 
 				for _, q := range m.Qualities {
-					price := creditsToModelPrice(q.Pricing.Credits, creditsPerYuan, markupPercent)
+					price := creditsToModelPrice(q.Pricing.Credits, creditsPerYuan, markupPercent, usdExchangeRate)
 					if price <= 0 {
 						continue
 					}
@@ -397,10 +413,15 @@ func SyncAistarslabChannelPrices(channel *model.Channel, settings *dto.ChannelOt
 	if err != nil {
 		return 0, false, false, err
 	}
+	usdRate := operation_setting.USDExchangeRate
+	if usdRate <= 0 {
+		usdRate = 1
+	}
 	prices := BuildAistarslabSyncedPrices(
 		cfg,
 		settings.UpstreamPriceMarkupPercent,
 		settings.UpstreamPriceCreditsPerYuan,
+		usdRate,
 	)
 
 	upstreamIDs := make([]string, 0, len(prices))
