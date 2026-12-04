@@ -450,7 +450,7 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 }
 
 func extractSoraResultURL(respBody []byte) string {
-	for _, path := range []string{"url", "video_url", "metadata.url", "metadata.video_url"} {
+	for _, path := range []string{"url", "video_url", "metadata.result_url", "metadata.url", "metadata.video_url"} {
 		u := strings.TrimSpace(gjson.GetBytes(respBody, path).String())
 		if u != "" && strings.HasPrefix(u, "http") && !isAuthGatedVideoContentURL(u) {
 			return u

@@ -10,6 +10,6 @@ import (
 func SetImageHostRouter(router *gin.Engine) {
 	g := router.Group("/v1/images/host")
 	g.Use(middleware.RouteTag("api"))
-	g.POST("", middleware.TokenAuth(), controller.UploadHostedImage)
+	g.POST("", middleware.TokenOrUserAuth(), controller.UploadHostedImage)
 	g.GET("/:name", controller.GetHostedImage)
 }

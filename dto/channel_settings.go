@@ -61,6 +61,8 @@ type ChannelOtherSettings struct {
 	OpenaiFacePass                        *bool         `json:"openai_face_pass,omitempty"`                           // OpenAI/Sora 视频：参考图过人脸（nil/true=开，false=关）
 	OpenaiFaceSingleEye                   *bool         `json:"openai_face_single_eye,omitempty"`                     // OpenAI/Sora：单眼遮挡（nil/true=开，false=双眼）
 	OpenaiFaceSize                        *int          `json:"openai_face_size,omitempty"`                           // OpenAI/Sora：遮挡尺寸 1–10（nil=5）
+	// ImageViaVideos: 对外仍用 OpenAI /v1/images/generations，上游走 /v1/videos 异步生图（如星辰 AI）
+	ImageViaVideos bool `json:"image_via_videos,omitempty"`
 }
 
 func (s *ChannelOtherSettings) IsOpenRouterEnterprise() bool {

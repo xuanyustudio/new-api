@@ -46,6 +46,7 @@ const ErrorLog = lazy(() => import('./pages/ErrorLog'));
 const ModelPage = lazy(() => import('./pages/Model'));
 const ModelDeploymentPage = lazy(() => import('./pages/ModelDeployment'));
 const Playground = lazy(() => import('./pages/Playground'));
+const ImageHost = lazy(() => import('./pages/ImageHost'));
 const Subscription = lazy(() => import('./pages/Subscription'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Forbidden = lazy(() => import('./pages/Forbidden'));
@@ -350,6 +351,16 @@ function App() {
             <PrivateRoute>
               <LazyRoute>
                 <Task />
+              </LazyRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path='/console/image-host'
+          element={
+            <PrivateRoute>
+              <LazyRoute>
+                <ImageHost />
               </LazyRoute>
             </PrivateRoute>
           }
