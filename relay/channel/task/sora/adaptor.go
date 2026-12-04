@@ -167,9 +167,10 @@ func (a *TaskAdaptor) finalizeJSONVideoBody(c *gin.Context, info *relaycommon.Re
 	syncVideoDurationFields(bodyMap)
 	if a.facePass {
 		inURLs := facepass.CollectImageURLs(bodyMap, openaiImageURLBodyKeys)
-		common.SysLog(fmt.Sprintf("[openai_face_pass] json facePass=%v singleEye=%v size=%d image_urls=%d: %s",
-			a.facePass, a.faceOpts.SingleEye, a.faceOpts.Size, len(inURLs), strings.Join(inURLs, " | ")))
-		if len(inURLs) > 0 {
+		dataBlobs := collectDataURLImageBlobs(bodyMap, openaiImageURLBodyKeys)
+		common.SysLog(fmt.Sprintf("[openai_face_pass] json facePass=%v singleEye=%v size=%d image_urls=%d data_urls=%d: %s",
+			a.facePass, a.faceOpts.SingleEye, a.faceOpts.Size, len(inURLs), len(dataBlobs), strings.Join(inURLs, " | ")))
+		if len(inURLs) > 0 || len(dataBlobs) > 0 {
 			if err := applyOpenaiFacePassJSON(bodyMap, a.proxy, a.faceOpts); err != nil {
 				return nil, errors.Wrap(err, "openai_face_pass_failed")
 			}
