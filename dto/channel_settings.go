@@ -41,13 +41,28 @@ type ChannelOtherSettings struct {
 	UpstreamModelUpdateLastDetectedModels []string      `json:"upstream_model_update_last_detected_models,omitempty"` // 上次检测到的可加入模型
 	UpstreamModelUpdateLastRemovedModels  []string      `json:"upstream_model_update_last_removed_models,omitempty"`  // 上次检测到的可删除模型
 	UpstreamModelUpdateIgnoredModels      []string      `json:"upstream_model_update_ignored_models,omitempty"`       // 手动忽略的模型
+	// 星辰 AI（aistarslab）等：从原生 OpenAPI generation/config 同步模型价格
+	UpstreamPriceSyncEnabled          bool    `json:"upstream_price_sync_enabled,omitempty"`           // 是否定时同步上游价格
+	UpstreamPriceMarkupPercent        float64 `json:"upstream_price_markup_percent,omitempty"`         // 在上游价格上加价百分比，如 20 表示 +20%
+	UpstreamPriceCreditsPerYuan       float64 `json:"upstream_price_credits_per_yuan,omitempty"`       // 上游积分兑人民币：默认 100 积分=1 元
+	UpstreamPriceSyncIntervalMinutes  int     `json:"upstream_price_sync_interval_minutes,omitempty"`  // 价格同步间隔（分钟），默认 60
+	UpstreamOpenAPIBaseURL            string  `json:"upstream_openapi_base_url,omitempty"`             // 原生 OpenAPI Base，空则由 openai 地址推导
+	UpstreamPriceSyncLastTime         int64   `json:"upstream_price_sync_last_time,omitempty"`         // 上次价格同步时间
+	// 对外模型别名：隐藏上游 47:seedance-2.0 这类 ID，写入 model_mapping
+	UpstreamPublicAliasEnabled bool   `json:"upstream_public_alias_enabled,omitempty"`
+	UpstreamPublicAliasPrefix  string `json:"upstream_public_alias_prefix,omitempty"` // 默认 xc
+	UpstreamPublicAliasStyle   string `json:"upstream_public_alias_style,omitempty"`  // slug|channel_slug|opaque
 	VolcengineVideoAPIStyle               string        `json:"volcengine_video_api_style,omitempty"`                 // 火山视频 API 协议：auto / official / openai
-	MegabyaiFacePass                      *bool         `json:"megabyai_face_pass,omitempty"`                        // megabyai：参考图过人脸（nil/true=开，false=关）
+	VolcengineAssetAuth                   *bool         `json:"volcengine_asset_auth,omitempty"`                      // 火山/星辰视频：创建前把媒体 URL 换成 asset://
+	VolcengineAssetGroupID                string        `json:"volcengine_asset_group_id,omitempty"`                  // 素材组 ID；空则按渠道自动创建并复用
+	MegabyaiFacePass                      *bool         `json:"megabyai_face_pass,omitempty"`                         // megabyai：参考图过人脸（nil/true=开，false=关）
 	MegabyaiFaceSingleEye                 *bool         `json:"megabyai_face_single_eye,omitempty"`                   // megabyai：单眼遮挡（nil/true=开，false=双眼）
-	MegabyaiFaceSize                      *int          `json:"megabyai_face_size,omitempty"`                        // megabyai：遮挡尺寸 1–10（nil=5）
-	OpenaiFacePass                        *bool         `json:"openai_face_pass,omitempty"`                          // OpenAI/Sora 视频：参考图过人脸（nil/true=开，false=关）
+	MegabyaiFaceSize                      *int          `json:"megabyai_face_size,omitempty"`                         // megabyai：遮挡尺寸 1–10（nil=5）
+	OpenaiFacePass                        *bool         `json:"openai_face_pass,omitempty"`                           // OpenAI/Sora 视频：参考图过人脸（nil/true=开，false=关）
 	OpenaiFaceSingleEye                   *bool         `json:"openai_face_single_eye,omitempty"`                     // OpenAI/Sora：单眼遮挡（nil/true=开，false=双眼）
-	OpenaiFaceSize                        *int          `json:"openai_face_size,omitempty"`                          // OpenAI/Sora：遮挡尺寸 1–10（nil=5）
+	OpenaiFaceSize                        *int          `json:"openai_face_size,omitempty"`                           // OpenAI/Sora：遮挡尺寸 1–10（nil=5）
+	// ImageViaVideos: 对外仍用 OpenAI /v1/images/generations，上游走 /v1/videos 异步生图（如星辰 AI）
+	ImageViaVideos bool `json:"image_via_videos,omitempty"`
 }
 
 func (s *ChannelOtherSettings) IsOpenRouterEnterprise() bool {

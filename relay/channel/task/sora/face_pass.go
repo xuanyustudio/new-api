@@ -2,6 +2,7 @@ package sora
 
 import (
 	"bytes"
+	"encoding/base64"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -35,12 +36,17 @@ func openaiFaceOptsFromSettings(settings dto.ChannelOtherSettings) facepass.Opti
 }
 
 // applyOpenaiFacePassJSON processes images in bodyMap and rewrites URL fields.
+// http(s) URLs and data: URLs (from multipart→JSON conversion) are both handled.
 func applyOpenaiFacePassJSON(bodyMap map[string]interface{}, proxy string, opts facepass.Options) error {
 	if bodyMap == nil {
 		return nil
 	}
 	urls := facepass.CollectImageURLs(bodyMap, openaiImageURLBodyKeys)
-	outURLs, err := facepass.Process(nil, urls, proxy, opts, "openai_face_pass")
+	blobs := collectDataURLImageBlobs(bodyMap, openaiImageURLBodyKeys)
+	if len(urls) == 0 && len(blobs) == 0 {
+		return nil
+	}
+	outURLs, err := facepass.Process(blobs, urls, proxy, opts, "openai_face_pass")
 	if err != nil {
 		return err
 	}
@@ -49,6 +55,84 @@ func applyOpenaiFacePassJSON(bodyMap map[string]interface{}, proxy string, opts 
 	}
 	rewriteJSONImageURLs(bodyMap, outURLs)
 	return nil
+}
+
+// collectDataURLImageBlobs extracts image bytes from data: URL fields so that
+// multipart→JSON conversions still go through face-pass before upstream.
+func collectDataURLImageBlobs(bodyMap map[string]interface{}, keys []string) [][]byte {
+	if bodyMap == nil {
+		return nil
+	}
+	out := make([][]byte, 0)
+	add := func(s string) {
+		s = strings.TrimSpace(s)
+		if !strings.HasPrefix(strings.ToLower(s), "data:") {
+			return
+		}
+		raw, err := decodeDataURLImage(s)
+		if err != nil || len(raw) == 0 {
+			return
+		}
+		out = append(out, raw)
+	}
+	for _, key := range keys {
+		v, ok := bodyMap[key]
+		if !ok {
+			continue
+		}
+		switch t := v.(type) {
+		case string:
+			add(t)
+		case []string:
+			for _, s := range t {
+				add(s)
+			}
+		case []interface{}:
+			for _, item := range t {
+				if s, ok := item.(string); ok {
+					add(s)
+				}
+			}
+		}
+	}
+	return out
+}
+
+func decodeDataURLImage(dataURL string) ([]byte, error) {
+	// data:[<mediatype>][;base64],<data>
+	comma := strings.Index(dataURL, ",")
+	if comma < 0 {
+		return nil, fmt.Errorf("invalid data url")
+	}
+	meta := strings.ToLower(dataURL[:comma])
+	payload := dataURL[comma+1:]
+	if !strings.Contains(meta, ";base64") {
+		return nil, fmt.Errorf("data url not base64")
+	}
+	if strings.Contains(meta, "image/") || strings.HasPrefix(meta, "data:;") || strings.HasPrefix(meta, "data:application/octet-stream") {
+		raw, err := decodeBase64Payload(payload)
+		return raw, err
+	}
+	// Still try — multipart conversion may omit a precise mime.
+	return decodeBase64Payload(payload)
+}
+
+func decodeBase64Payload(payload string) ([]byte, error) {
+	raw, err := base64.StdEncoding.DecodeString(payload)
+	if err != nil {
+		// Some clients emit raw/url-safe base64 without padding.
+		raw, err = base64.RawStdEncoding.DecodeString(payload)
+		if err != nil {
+			raw, err = base64.URLEncoding.DecodeString(payload)
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
+	if len(raw) == 0 {
+		return nil, fmt.Errorf("empty data url payload")
+	}
+	return raw, nil
 }
 
 func rewriteJSONImageURLs(bodyMap map[string]interface{}, outURLs []string) {

@@ -86,6 +86,7 @@ export default function SettingsSidebarModulesUser() {
         log: isSidebarModuleAllowed('console', 'log'),
         midjourney: isSidebarModuleAllowed('console', 'midjourney'),
         task: isSidebarModuleAllowed('console', 'task'),
+        imagehost: isSidebarModuleAllowed('console', 'imagehost'),
       };
     }
 
@@ -317,6 +318,11 @@ export default function SettingsSidebarModulesUser() {
           description: t('绘图任务记录'),
         },
         { key: 'task', title: t('任务日志'), description: t('系统任务记录') },
+        {
+          key: 'imagehost',
+          title: t('图床'),
+          description: t('上传参考图获取公网地址'),
+        },
       ],
     },
     {

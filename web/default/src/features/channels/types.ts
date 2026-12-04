@@ -101,6 +101,8 @@ export interface ChannelOtherSettings {
   allow_speed?: boolean
   claude_beta_query?: boolean
   volcengine_video_api_style?: 'auto' | 'official' | 'openai'
+  volcengine_asset_auth?: boolean
+  volcengine_asset_group_id?: string
   megabyai_face_pass?: boolean
   megabyai_face_single_eye?: boolean
   megabyai_face_size?: number
@@ -112,6 +114,16 @@ export interface ChannelOtherSettings {
   upstream_model_update_ignored_models?: string[]
   upstream_model_update_last_check_time?: number
   upstream_model_update_last_detected_models?: string[]
+  upstream_price_sync_enabled?: boolean
+  upstream_price_markup_percent?: number
+  upstream_price_credits_per_yuan?: number
+  upstream_price_sync_interval_minutes?: number
+  upstream_openapi_base_url?: string
+  upstream_price_sync_last_time?: number
+  image_via_videos?: boolean
+  upstream_public_alias_enabled?: boolean
+  upstream_public_alias_prefix?: string
+  upstream_public_alias_style?: 'slug' | 'channel_slug' | 'opaque'
 }
 
 // ============================================================================

@@ -144,12 +144,15 @@ export function useTopNavLinks(): TopNavLink[] {
     links.push({ title: t('Rankings'), href: '/rankings', disabled })
   }
 
-  // Docs (supports external links)
+  // Docs / 工作台：站内优先；仅 http(s) 才当外链
   if (modules?.docs !== false) {
-    if (docsLink) {
-      links.push({ title: t('Docs'), href: docsLink, external: true })
+    const trimmed = typeof docsLink === 'string' ? docsLink.trim() : ''
+    if (/^https?:\/\//i.test(trimmed)) {
+      links.push({ title: t('Docs'), href: trimmed, external: true })
+    } else if (trimmed.startsWith('/')) {
+      links.push({ title: t('Docs'), href: trimmed })
     } else {
-      links.push({ title: t('Docs'), href: '/docs' })
+      links.push({ title: t('Docs'), href: '/about' })
     }
   }
 

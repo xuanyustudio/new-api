@@ -1,4 +1,4 @@
-﻿{
+{
   "translation": {
     "360": "360",
     "1000": "1000",
@@ -1784,7 +1784,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Projets liés",
     "footer.defaultCopyright": "Tous droits réservés.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
+    "footer.newapi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Pour les canaux ajoutés après le 10 mai 2025, pas besoin de supprimer \".\" des noms de modèles lors du déploiement",
     "For private deployments, format: https://fastgpt.run/api/openapi": "Pour les déploiements privés, format : https://fastgpt.run/api/openapi",
     "For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.": "Pour les proxys tiers utilisant le protocole VolcEngine, choisissez l'API officielle ou ajoutez /api/v3 à l'URL de base. Le mode compatible OpenAI utilise /v1/video/generations.",
@@ -4350,6 +4350,10 @@
     "Vertex AI Key Format": "Format de clé Vertex AI",
     "Video": "Vidéo",
     "Video API Protocol": "Protocole API vidéo",
+    "Asset authentication before create": "Authentification des assets avant création",
+    "When enabled, image, video, and audio URLs are registered through the asset API and replaced with asset:// IDs before the video task is created. Existing asset:// values are kept. Leave the group ID empty to auto-create one group per channel.": "Lorsque cette option est activée, les URL image, vidéo et audio sont enregistrées via l'API d'assets puis remplacées par des identifiants asset:// avant la création de la vidéo. Les valeurs asset:// existantes sont conservées. Laissez l'ID de groupe vide pour en créer un automatiquement par canal.",
+    "Asset group ID": "ID du groupe d'assets",
+    "Optional. Example: group-20260520175050-cskhp. Empty means auto-create and reuse.": "Facultatif. Exemple : group-20260520175050-cskhp. Vide : création et réutilisation automatiques.",
     "Video length in seconds": "Durée de la vidéo en secondes",
     "Video reference pricing": "Tarification de référence vidéo",
     "Video reference ratio": "Ratio de référence vidéo",
@@ -4526,6 +4530,30 @@
     "Zero retention": "Aucune rétention",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Upstream Price Sync (Aistarslab)": "Sync des prix amont (Aistarslab)",
+    "Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.": "Récupère les prix live depuis OpenAPI /generation/config, applique une marge, et écrit ModelPrice / facturation à la seconde. Recommandé avec la sync auto des modèles pour des canaux comme Aistarslab.",
+    "Enable upstream price sync": "Activer la sync des prix amont",
+    "Periodically sync upstream video/image prices into local pricing": "Synchronise périodiquement les prix vidéo/image amont vers la tarification locale",
+    "Price markup percent": "Pourcentage de marge",
+    "e.g. 20 means sell at upstream price × 1.2": "ex. 20 = vente au prix amont × 1.2",
+    "Price sync interval (minutes)": "Intervalle de sync des prix (minutes)",
+    "Default 60 minutes": "Par défaut 60 minutes",
+    "Credits per yuan": "Crédits par yuan",
+    "Aistarslab default: 100 credits = 1 CNY": "Défaut Aistarslab : 100 crédits = 1 CNY",
+    "OpenAPI base URL (optional)": "URL de base OpenAPI (optionnel)",
+    "Leave empty to derive from channel API address (/openai → /openapi)": "Laisser vide pour dériver depuis l’adresse API du canal (/openai → /openapi)",
+    "Public model alias": "Alias de modèle public",
+    "Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2.0-d8).": "Masquer les ID amont comme 47:seedance-2.0 derrière des alias publics écrits dans le mapping. Style recommandé : slug (ex. xc-seedance-2.0-d8).",
+    "Enable public model aliases": "Activer les alias de modèles publics",
+    "Expose aliases on /v1/models; map them back to upstream IDs automatically": "Exposer les alias sur /v1/models ; les remapper automatiquement vers les ID amont",
+    "Alias prefix": "Préfixe d’alias",
+    "e.g. xc → xc-seedance-2.0-d8; gz → gz-ch47-seedance-2.0": "ex. xc → xc-seedance-2.0-d8 ; gz → gz-ch47-seedance-2.0",
+    "Alias style": "Style d’alias",
+    "Select alias style": "Choisir le style d’alias",
+    "slug (recommended, hides channel id)": "slug (recommandé, masque l’id canal)",
+    "channel_slug (keeps channel number)": "channel_slug (conserve le numéro de canal)",
+    "opaque (hash only)": "opaque (hash uniquement)",
+    "slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing": "slug masque 47: ; channel_slug ≈ gz-ch47-seedance-2.0 ; opaque révèle le moins"
   }
 }

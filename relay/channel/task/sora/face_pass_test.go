@@ -72,3 +72,30 @@ func TestHasJSONImages(t *testing.T) {
 		t.Fatal("expected images")
 	}
 }
+
+func TestCollectDataURLImageBlobs(t *testing.T) {
+	// 1x1 PNG
+	dataURL := "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+	body := map[string]interface{}{
+		"input_reference": dataURL,
+		"images":          []interface{}{"https://a.example/1.png"},
+	}
+	blobs := collectDataURLImageBlobs(body, openaiImageURLBodyKeys)
+	if len(blobs) != 1 {
+		t.Fatalf("blobs=%d want 1 (http URLs ignored)", len(blobs))
+	}
+	if len(blobs[0]) < 20 {
+		t.Fatalf("decoded blob too small: %d", len(blobs[0]))
+	}
+}
+
+func TestDecodeDataURLImage(t *testing.T) {
+	dataURL := "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+	raw, err := decodeDataURLImage(dataURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(raw) < 20 || raw[0] != 0x89 {
+		t.Fatalf("unexpected png bytes: %v", raw[:min(8, len(raw))])
+	}
+}
