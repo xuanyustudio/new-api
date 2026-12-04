@@ -139,7 +139,8 @@ func NormalizeAistarslabPriceSyncIntervalMinutes(v int) int {
 }
 
 // creditsToModelPrice converts upstream credits into new-api ModelPrice (USD).
-// Flow: credits → CNY (creditsPerYuan) → apply markup → USD (÷ usdExchangeRate).
+// Flow: credits → CNY (creditsPerYuan) → apply markup → ceil to 分 (¥0.01) → USD (÷ usdExchangeRate).
+// Sub-fen remainders always round up so display/billing never undercharge vs a fen.
 // Frontends that display CNY multiply ModelPrice by USDExchangeRate again; writing
 // CNY directly here would over-convert (e.g. ¥0.096 shown as ¥0.70 when rate=7.3).
 func creditsToModelPrice(credits int, creditsPerYuan, markupPercent, usdExchangeRate float64) float64 {
@@ -154,6 +155,11 @@ func creditsToModelPrice(credits int, creditsPerYuan, markupPercent, usdExchange
 	}
 	yuan := float64(credits) / creditsPerYuan
 	cny := yuan * (1 + markupPercent/100)
+	// 不足 1 分的部分向上取整到分
+	cny = math.Ceil(cny*100-1e-9) / 100
+	if cny < 0.01 && yuan*(1+markupPercent/100) > 0 {
+		cny = 0.01
+	}
 	usd := cny / usdExchangeRate
 	return math.Round(usd*1e6) / 1e6
 }

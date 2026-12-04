@@ -23,18 +23,23 @@ func TestDeriveAistarslabOpenAPIBase(t *testing.T) {
 }
 
 func TestCreditsToModelPrice(t *testing.T) {
-	// 52 credits / 100 * 1.2 = 0.624 CNY; rate=1 → 0.624 USD
+	// 52 credits / 100 * 1.2 = 0.624 CNY → ceil to 分 = 0.63; rate=1 → 0.63 USD
 	got := creditsToModelPrice(52, 100, 20, 1)
-	if got != 0.624 {
-		t.Fatalf("got %v want 0.624", got)
+	if got != 0.63 {
+		t.Fatalf("got %v want 0.63", got)
 	}
 	if creditsToModelPrice(0, 100, 20, 1) != 0 {
 		t.Fatal("zero credits should be 0")
 	}
-	// 8 credits / 100 * 1.2 = 0.096 CNY; ÷ 7.3 ≈ 0.013151 USD (display ¥0.096)
+	// 8 credits / 100 * 1.2 = 0.096 CNY → ceil to 分 = 0.10; ÷ 7.3 ≈ 0.013699 USD (display ¥0.10)
 	got = creditsToModelPrice(8, 100, 20, 7.3)
-	if got != 0.013151 {
-		t.Fatalf("got %v want 0.013151", got)
+	if got != 0.013699 {
+		t.Fatalf("got %v want 0.013699", got)
+	}
+	// exact fen stays unchanged: 10 credits / 100 * 1.2 = 0.12
+	got = creditsToModelPrice(10, 100, 20, 1)
+	if got != 0.12 {
+		t.Fatalf("exact fen got %v want 0.12", got)
 	}
 }
 
@@ -90,10 +95,10 @@ func TestBuildAistarslabSyncedPrices(t *testing.T) {
 	if video.BillingMode != billing_setting.BillingModePerSecond {
 		t.Fatalf("video mode=%q", video.BillingMode)
 	}
-	if video.ModelPrice != 0.624 {
-		t.Fatalf("video price=%v want 0.624", video.ModelPrice)
+	if video.ModelPrice != 0.63 {
+		t.Fatalf("video price=%v want 0.63", video.ModelPrice)
 	}
-	if video.ResolutionPrices[billing_setting.ResolutionTier720p] != 0.624 {
+	if video.ResolutionPrices[billing_setting.ResolutionTier720p] != 0.63 {
 		t.Fatalf("720p=%v", video.ResolutionPrices[billing_setting.ResolutionTier720p])
 	}
 	if !video.HasVideoInputRatio || video.VideoInputRatio != 1.5 {
