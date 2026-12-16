@@ -211,6 +211,9 @@ func applyOpenaiFacePassMultipart(form *multipart.Form, proxy string, opts facep
 		}
 	}
 
+	// Write processed refs once. Emitting both input_reference file parts AND
+	// images=URL fields makes OhMyBB/Seedance count each image twice (4→8, 6→12
+	// then hit the "max 9 references" error).
 	for i, u := range outURLs {
 		data, err := downloadProcessedImage(u)
 		if err != nil {
@@ -230,7 +233,6 @@ func applyOpenaiFacePassMultipart(form *multipart.Form, proxy string, opts facep
 			_ = writer.Close()
 			return nil, "", err
 		}
-		_ = writer.WriteField("images", u)
 	}
 
 	for fieldName, fileHeaders := range form.File {
