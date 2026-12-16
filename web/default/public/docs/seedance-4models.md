@@ -28,7 +28,7 @@ export TOKEN="sk-你的令牌"
 | `seedance2.0-yk-special` | Special · 多分辨率 | `POST /v1/video/generations` | 按秒 + 分辨率 | 公网 URL |
 | `h3-zz` | H3 · 按秒计费 | `POST /v1/videos` | 按秒 + 分辨率 | 公网 URL |
 
-> 本地文件可先上传到图床拿到公网 URL。默认图床：`POST https://imageproxy.zhongzhuan.chat/api/upload`（`Authorization: Bearer <图床token>`，表单字段 `file`）。成功返回 `{ "url": "https://...", "created": ... }`。
+> 本地文件可先上传到图床拿到公网 URL。本站图床：`POST /v1/images/host`（`Authorization: Bearer <令牌>`，表单字段 `file`；也可在控制台「图床」页上传）。成功返回 `{ "url": "http://api.aiyutong.com/v1/images/host/...." }`。
 
 ---
 
@@ -49,8 +49,8 @@ export TOKEN="sk-你的令牌"
 ## 3. 图床上传（可选）
 
 ```bash
-curl -X POST "https://imageproxy.zhongzhuan.chat/api/upload" \
-  -H "Authorization: Bearer 你的图床Token" \
+curl -X POST "http://api.aiyutong.com/v1/images/host" \
+  -H "Authorization: Bearer sk-你的令牌" \
   -F "file=@./ref.png"
 ```
 
@@ -58,12 +58,11 @@ curl -X POST "https://imageproxy.zhongzhuan.chat/api/upload" \
 
 ```json
 {
-  "url": "https://imageproxy.zhongzhuan.chat/api/proxy/image/xxxx.png",
-  "created": 1783694131471
+  "url": "http://api.aiyutong.com/v1/images/host/a86d75aa97c81da9150397ffd8d75b3d.png"
 }
 ```
 
-将返回的 `url` 用于下方各模型的参考图 / 参考视频 / 参考音频字段。
+将返回的 `url` 用于下方各模型的参考图 / 参考视频 / 参考音频字段。也可在控制台打开「图床」页面直接上传。
 
 ---
 
