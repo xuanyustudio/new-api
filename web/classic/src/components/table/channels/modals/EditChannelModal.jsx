@@ -247,6 +247,12 @@ const EditChannelModal = (props) => {
     upstream_model_update_last_check_time: 0,
     upstream_model_update_last_detected_models: [],
     upstream_model_update_ignored_models: '',
+    upstream_price_sync_enabled: false,
+    upstream_price_markup_percent: 20,
+    upstream_price_sync_interval_minutes: 60,
+    upstream_price_credits_per_yuan: 100,
+    upstream_openapi_base_url: '',
+    upstream_price_sync_last_time: 0,
   };
   const [batch, setBatch] = useState(false);
   const [multiToSingle, setMultiToSingle] = useState(false);
@@ -1114,6 +1120,26 @@ const EditChannelModal = (props) => {
           )
             ? parsedSettings.upstream_model_update_ignored_models.join(',')
             : '';
+          data.upstream_price_sync_enabled =
+            parsedSettings.upstream_price_sync_enabled === true;
+          const markup = Number(parsedSettings.upstream_price_markup_percent);
+          data.upstream_price_markup_percent =
+            Number.isFinite(markup) && markup >= 0 ? markup : 20;
+          const interval = Number(
+            parsedSettings.upstream_price_sync_interval_minutes,
+          );
+          data.upstream_price_sync_interval_minutes =
+            Number.isFinite(interval) && interval >= 5 ? Math.floor(interval) : 60;
+          const credits = Number(
+            parsedSettings.upstream_price_credits_per_yuan,
+          );
+          data.upstream_price_credits_per_yuan =
+            Number.isFinite(credits) && credits >= 1 ? credits : 100;
+          data.upstream_openapi_base_url = String(
+            parsedSettings.upstream_openapi_base_url || '',
+          );
+          data.upstream_price_sync_last_time =
+            Number(parsedSettings.upstream_price_sync_last_time) || 0;
         } catch (error) {
           console.error('解析其他设置失败:', error);
           data.azure_responses_version = '';
@@ -1142,6 +1168,12 @@ const EditChannelModal = (props) => {
           data.upstream_model_update_last_check_time = 0;
           data.upstream_model_update_last_detected_models = [];
           data.upstream_model_update_ignored_models = '';
+          data.upstream_price_sync_enabled = false;
+          data.upstream_price_markup_percent = 20;
+          data.upstream_price_sync_interval_minutes = 60;
+          data.upstream_price_credits_per_yuan = 100;
+          data.upstream_openapi_base_url = '';
+          data.upstream_price_sync_last_time = 0;
         }
       } else {
         // 兼容历史数据：老渠道没有 settings 时，默认按 json 展示
@@ -1169,6 +1201,12 @@ const EditChannelModal = (props) => {
         data.upstream_model_update_last_check_time = 0;
         data.upstream_model_update_last_detected_models = [];
         data.upstream_model_update_ignored_models = '';
+        data.upstream_price_sync_enabled = false;
+        data.upstream_price_markup_percent = 20;
+        data.upstream_price_sync_interval_minutes = 60;
+        data.upstream_price_credits_per_yuan = 100;
+        data.upstream_openapi_base_url = '';
+        data.upstream_price_sync_last_time = 0;
       }
 
       if (
@@ -2117,6 +2155,31 @@ const EditChannelModal = (props) => {
       settings.upstream_model_update_last_check_time = 0;
     }
 
+    settings.upstream_price_sync_enabled =
+      localInputs.upstream_price_sync_enabled === true;
+    {
+      const markup = Number(localInputs.upstream_price_markup_percent);
+      settings.upstream_price_markup_percent =
+        Number.isFinite(markup) && markup >= 0 ? markup : 20;
+      const interval = Number(localInputs.upstream_price_sync_interval_minutes);
+      settings.upstream_price_sync_interval_minutes =
+        Number.isFinite(interval) && interval >= 5
+          ? Math.floor(interval)
+          : 60;
+      const credits = Number(localInputs.upstream_price_credits_per_yuan);
+      settings.upstream_price_credits_per_yuan =
+        Number.isFinite(credits) && credits >= 1 ? credits : 100;
+      const openapi = String(localInputs.upstream_openapi_base_url || '').trim();
+      if (openapi) {
+        settings.upstream_openapi_base_url = openapi;
+      } else {
+        delete settings.upstream_openapi_base_url;
+      }
+      if (typeof settings.upstream_price_sync_last_time !== 'number') {
+        settings.upstream_price_sync_last_time = 0;
+      }
+    }
+
     localInputs.settings = JSON.stringify(settings);
 
     // 清理不需要发送到后端的字段
@@ -2153,6 +2216,12 @@ const EditChannelModal = (props) => {
     delete localInputs.upstream_model_update_last_check_time;
     delete localInputs.upstream_model_update_last_detected_models;
     delete localInputs.upstream_model_update_ignored_models;
+    delete localInputs.upstream_price_sync_enabled;
+    delete localInputs.upstream_price_markup_percent;
+    delete localInputs.upstream_price_sync_interval_minutes;
+    delete localInputs.upstream_price_credits_per_yuan;
+    delete localInputs.upstream_openapi_base_url;
+    delete localInputs.upstream_price_sync_last_time;
 
     let res;
     localInputs.auto_ban = localInputs.auto_ban ? 1 : 0;
@@ -2597,6 +2666,91 @@ const EditChannelModal = (props) => {
                         </span>
                       </>
                     )}
+                  </div>
+                </div>
+                )}
+
+                {/* Upstream Price Sync (Aistarslab) */}
+                {MODEL_FETCHABLE_CHANNEL_TYPES.has(inputs.type) && (
+                <div className='pb-3 border-b border-gray-100'>
+                  <Text className='text-sm font-medium text-gray-500 mb-3 block'>
+                    {t('上游价格同步（星辰/Aistarslab）')}
+                  </Text>
+                  <Form.Switch
+                    field='upstream_price_sync_enabled'
+                    label={t('启用上游价格同步')}
+                    checkedText={t('开')}
+                    uncheckedText={t('关')}
+                    onChange={(value) =>
+                      handleChannelOtherSettingsChange(
+                        'upstream_price_sync_enabled',
+                        value,
+                      )
+                    }
+                    extraText={t(
+                      '定时从上游 OpenAPI 拉取价格，按加价比例写入本地 ModelPrice',
+                    )}
+                  />
+                  <Form.InputNumber
+                    field='upstream_price_markup_percent'
+                    label={t('加价百分比')}
+                    min={0}
+                    max={1000}
+                    step={1}
+                    disabled={!inputs.upstream_price_sync_enabled}
+                    onChange={(value) =>
+                      handleInputChange(
+                        'upstream_price_markup_percent',
+                        value === null || value === undefined ? 20 : value,
+                      )
+                    }
+                    extraText={t('例如 30 表示售价 = 上游价 × 1.3')}
+                  />
+                  <Form.InputNumber
+                    field='upstream_price_sync_interval_minutes'
+                    label={t('价格同步间隔（分钟）')}
+                    min={5}
+                    max={1440}
+                    step={1}
+                    disabled={!inputs.upstream_price_sync_enabled}
+                    onChange={(value) =>
+                      handleInputChange(
+                        'upstream_price_sync_interval_minutes',
+                        value === null || value === undefined ? 60 : value,
+                      )
+                    }
+                    extraText={t('默认 60 分钟')}
+                  />
+                  <Form.InputNumber
+                    field='upstream_price_credits_per_yuan'
+                    label={t('积分兑人民币')}
+                    min={1}
+                    step={1}
+                    disabled={!inputs.upstream_price_sync_enabled}
+                    onChange={(value) =>
+                      handleInputChange(
+                        'upstream_price_credits_per_yuan',
+                        value === null || value === undefined ? 100 : value,
+                      )
+                    }
+                    extraText={t('星辰默认：100 积分 = 1 元')}
+                  />
+                  <Form.Input
+                    field='upstream_openapi_base_url'
+                    label={t('OpenAPI 地址（可选）')}
+                    placeholder='https://api.video.aistarslab.com/openapi'
+                    disabled={!inputs.upstream_price_sync_enabled}
+                    onChange={(value) =>
+                      handleInputChange('upstream_openapi_base_url', value)
+                    }
+                    extraText={t(
+                      '留空则由渠道 API 地址自动推导（/openai → /openapi）',
+                    )}
+                    showClear
+                  />
+                  <div className='text-xs text-gray-500 mb-2'>
+                    {t('上次价格同步时间')}:&nbsp;
+                    {formatUnixTime(inputs.upstream_price_sync_last_time)}
                   </div>
                 </div>
                 )}
