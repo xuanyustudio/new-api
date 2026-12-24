@@ -25,7 +25,7 @@ export TOKEN="sk-你的令牌"
 | `seedance-2-mini-720p` | Mini 720p · 低价测试 | 同上 | 按秒 | 公网 URL |
 | `mingiz-sd2` | 星河满血 720P | `POST /v1/videos` | 按次 | multipart 或公网 URL |
 | `mingiz-sd2-fast` | 星河 Fast 720P | 同上 | 按次 | 同上 |
-| `seedance2.0-yk-special` | Special · 多分辨率 | `POST /v1/video/generations` | 按秒 + 分辨率 | 公网 URL |
+| `sd_2.0_special` / `seedance2.0-yk-special` | Special · 多分辨率 | `POST /v1/video/generations` | 按秒 + 分辨率 | 公网 URL |
 | `h3-zz` | H3 · 按秒计费 | `POST /v1/videos` | 按秒 + 分辨率 | 公网 URL |
 
 > 本地文件可先上传到图床拿到公网 URL。本站图床：`POST /v1/images/host`（`Authorization: Bearer <令牌>`，表单字段 `file`；也可在控制台「图床」页上传）。成功返回 `{ "url": "http://api.aiyutong.com/v1/images/host/...." }`。
@@ -278,7 +278,9 @@ curl -X POST "$BASE/v1/videos" \
 
 ---
 
-## 7. `seedance2.0-yk-special`
+## 7. `sd_2.0_special`
+
+模型名可用 `sd_2.0_special` 或 `seedance2.0-yk-special`。
 
 创建：`POST /v1/video/generations`  
 查询：`GET /v1/video/generations/{task_id}`
@@ -297,7 +299,7 @@ curl -s -X POST "$BASE/v1/video/generations" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "seedance2.0-yk-special",
+    "model": "sd_2.0_special",
     "prompt": "A cinematic short video, soft natural light, slow camera push in",
     "ratio": "9:16",
     "resolution": "720p",
@@ -383,7 +385,7 @@ curl -L -o out.mp4 "$BASE/v1/videos/$TASK_ID/content" \
 | 快速试跑 / 省钱测试 | `seedance-2-mini-720p` |
 | 漫剧专线满血（按次） | `seedance2.0` |
 | 本地文件直传 / 星河画质 | `mingiz-sd2`；要速度用 `mingiz-sd2-fast` |
-| 高分辨率 special | `seedance2.0-yk-special` |
+| 高分辨率 special | `sd_2.0_special` |
 | 按秒低价 | `h3-zz` |
 
 ---

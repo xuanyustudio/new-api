@@ -967,18 +967,6 @@ export const getModelPriceItems = (
       suffix: priceData.isPerSecond ? ` / ${t('秒')}` : ` / ${t('次')}`,
     });
   }
-  if (
-    priceData.isPerSecond &&
-    priceData.upstreamCostMultiplier > 0 &&
-    priceData.upstreamCostMultiplier !== 1
-  ) {
-    items.push({
-      key: 'cost-mult',
-      label: t('上游 cost 乘数'),
-      value: String(priceData.upstreamCostMultiplier),
-      suffix: '',
-    });
-  }
   return items.filter(
     (item) => item.value !== null && item.value !== undefined && item.value !== '',
   );

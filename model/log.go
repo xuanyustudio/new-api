@@ -63,6 +63,13 @@ func formatUserLogs(logs []*Log, startIdx int) {
 			delete(otherMap, "admin_info")
 			// delete(otherMap, "reject_reason")
 			delete(otherMap, "stream_status")
+			// Hide upstream mapping and settlement details from end users.
+			delete(otherMap, "is_model_mapped")
+			delete(otherMap, "upstream_model_name")
+			delete(otherMap, "upstream_cost_usd")
+			delete(otherMap, "upstream_cost_multiplier")
+			delete(otherMap, "upstream_cost_usd_effective")
+			delete(otherMap, "upstream_actual_time_sec")
 		}
 		logs[i].Other = common.MapToJsonStr(otherMap)
 		logs[i].Id = startIdx + i + 1
