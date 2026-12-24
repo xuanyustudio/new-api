@@ -1,4 +1,4 @@
-﻿{
+{
   "translation": {
     "360": "360",
     "1000": "1000",
@@ -1784,7 +1784,7 @@
     "footer.columns.related.links.oneApi": "1つのAPI",
     "footer.columns.related.title": "関連プロジェクト",
     "footer.defaultCopyright": "すべての権利を留保します。",
-    "footer.new\u0061pi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
+    "footer.newapi.projectAttributionSuffix": "すべての権利を留保します。プロジェクトコントリビューターにより設計・開発されています。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "2025 年 5 月 10 日以降に追加されたチャネルの場合、デプロイ時にモデル名から「.」を削除する必要はありません",
     "For private deployments, format: https://fastgpt.run/api/openapi": "プライベートデプロイメントの場合、形式: https://fastgpt.run/api/openapi",
     "For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.": "VolcEngine プロトコルのサードパーティプロキシでは、公式 API を選択するか、ベース URL の末尾に /api/v3 を追加してください。OpenAI 互換モードは /v1/video/generations を使用します。",
@@ -4350,6 +4350,10 @@
     "Vertex AI Key Format": "Vertex AIキー形式",
     "Video": "動画",
     "Video API Protocol": "動画 API プロトコル",
+    "Asset authentication before create": "作成前のアセット認証",
+    "When enabled, image, video, and audio URLs are registered through the asset API and replaced with asset:// IDs before the video task is created. Existing asset:// values are kept. Leave the group ID empty to auto-create one group per channel.": "有効にすると、画像・動画・音声の URL はアセット API で登録され、動画作成前に asset:// ID へ置き換わります。既存の asset:// はそのままです。グループ ID を空にすると、チャンネルごとに自動作成して再利用します。",
+    "Asset group ID": "アセットグループ ID",
+    "Optional. Example: group-20260520175050-cskhp. Empty means auto-create and reuse.": "任意。例: group-20260520175050-cskhp。空欄なら自動作成して再利用します。",
     "Video length in seconds": "動画の長さ（秒）",
     "Video reference pricing": "動画参照の課金",
     "Video reference ratio": "動画参照比率",
@@ -4526,6 +4530,30 @@
     "Zero retention": "データ保持なし",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V 4",
-    "Zoom": "ズーム"
+    "Zoom": "ズーム",
+    "Upstream Price Sync (Aistarslab)": "上流価格同期（Aistarslab）",
+    "Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.": "OpenAPI の /generation/config から最新価格を取得し、上乗せ後に ModelPrice / 秒課金へ反映します。Aistarslab などのチャネルではモデル自動同期と併用を推奨します。",
+    "Enable upstream price sync": "上流価格同期を有効化",
+    "Periodically sync upstream video/image prices into local pricing": "上流の動画/画像価格を定期的にローカル料金へ同期します",
+    "Price markup percent": "上乗せ率（%）",
+    "e.g. 20 means sell at upstream price × 1.2": "例: 20 は上流価格 × 1.2 で販売",
+    "Price sync interval (minutes)": "価格同期間隔（分）",
+    "Default 60 minutes": "デフォルト 60 分",
+    "Credits per yuan": "1 元あたりのクレジット",
+    "Aistarslab default: 100 credits = 1 CNY": "Aistarslab 既定: 100 クレジット = 1 元",
+    "OpenAPI base URL (optional)": "OpenAPI ベース URL（任意）",
+    "Leave empty to derive from channel API address (/openai → /openapi)": "空ならチャネル API アドレスから導出（/openai → /openapi）",
+    "Public model alias": "公開モデル別名",
+    "Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2.0-d8).": "47:seedance-2.0 のような上流 ID を公開別名で隠し、モデルマッピングへ自動書き込み。推奨: slug（例 xc-seedance-2.0-d8）。",
+    "Enable public model aliases": "公開モデル別名を有効化",
+    "Expose aliases on /v1/models; map them back to upstream IDs automatically": "/v1/models には別名のみ公開し、上流 ID へ自動マップ",
+    "Alias prefix": "別名プレフィックス",
+    "e.g. xc → xc-seedance-2.0-d8; gz → gz-ch47-seedance-2.0": "例: xc → xc-seedance-2.0-d8；gz → gz-ch47-seedance-2.0",
+    "Alias style": "別名スタイル",
+    "Select alias style": "別名スタイルを選択",
+    "slug (recommended, hides channel id)": "slug（推奨、チャネル ID を隠す）",
+    "channel_slug (keeps channel number)": "channel_slug（チャネル番号を残す）",
+    "opaque (hash only)": "opaque（ハッシュのみ）",
+    "slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing": "slug は 47: を隠す；channel_slug ≈ gz-ch47-seedance-2.0；opaque が最も秘匿"
   }
 }

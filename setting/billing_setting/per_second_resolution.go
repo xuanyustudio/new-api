@@ -12,6 +12,7 @@ const (
 	ResolutionTier480p  = "480p"
 	ResolutionTier720p  = "720p"
 	ResolutionTier1080p = "1080p"
+	ResolutionTier2K    = "2k"
 	ResolutionTier4K    = "4k"
 	ResolutionTierOther = "other"
 )
@@ -86,6 +87,8 @@ func NormalizeResolutionTier(raw string) string {
 		return ResolutionTier720p
 	case "1080", "1080p", "fhd", "fullhd":
 		return ResolutionTier1080p
+	case "2k":
+		return ResolutionTier2K
 	case "4k", "2160", "2160p", "uhd", "ultra":
 		return ResolutionTier4K
 	}

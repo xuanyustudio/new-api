@@ -11,13 +11,15 @@ import (
 )
 
 // Upstream sd_2.0_special charges a flat CNY/second once the request carries a
-// non-empty reference video. Measured from upstream amount / billed seconds:
-// 720p = 1.27 (15s → 19.05), 1080p = 1.30 (15s → 19.50).
+// non-empty reference video. Account price tree (TIME_BASED unitPrice):
+// 720p = 1.27, 1080p = 1.30, 2k = 1.33, 4k = 1.35.
 // Jobs without a reference video stay on the configured model price, which is
 // already above the upstream output-only cost.
 const (
 	referenceVideoPrice720p  = 1.27
 	referenceVideoPrice1080p = 1.30
+	referenceVideoPrice2k    = 1.33
+	referenceVideoPrice4k    = 1.35
 )
 
 func hasBillableReferenceVideo(body map[string]interface{}) bool {
@@ -116,7 +118,15 @@ func referenceVideoYuanPerSecond(modelName, tier string) (float64, bool) {
 		return referenceVideoPrice720p, true
 	case billing_setting.ResolutionTier1080p:
 		return referenceVideoPrice1080p, true
+	case billing_setting.ResolutionTier2K:
+		return referenceVideoPrice2k, true
+	case billing_setting.ResolutionTier4K:
+		return referenceVideoPrice4k, true
 	default:
+		// Omitted resolution follows the upstream default of 720p.
+		if tier == billing_setting.ResolutionTierOther {
+			return referenceVideoPrice720p, true
+		}
 		return 0, false
 	}
 }

@@ -52,6 +52,7 @@ export default function SettingsSidebarModulesAdmin(props) {
       log: true,
       midjourney: true,
       task: true,
+      imagehost: true,
     },
     personal: {
       enabled: true,
@@ -114,6 +115,7 @@ export default function SettingsSidebarModulesAdmin(props) {
         log: true,
         midjourney: true,
         task: true,
+        imagehost: true,
       },
       personal: {
         enabled: true,
@@ -197,6 +199,7 @@ export default function SettingsSidebarModulesAdmin(props) {
             log: true,
             midjourney: true,
             task: true,
+            imagehost: true,
             ...(modules.console || {}),
           },
           chat: {
@@ -223,6 +226,7 @@ export default function SettingsSidebarModulesAdmin(props) {
             log: true,
             midjourney: true,
             task: true,
+            imagehost: true,
           },
           personal: { enabled: true, topup: true, personal: true },
           admin: {
@@ -271,6 +275,11 @@ export default function SettingsSidebarModulesAdmin(props) {
           description: t('绘图任务记录'),
         },
         { key: 'task', title: t('任务日志'), description: t('系统任务记录') },
+        {
+          key: 'imagehost',
+          title: t('图床'),
+          description: t('上传参考图获取公网地址'),
+        },
       ],
     },
     {

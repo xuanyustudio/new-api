@@ -12,6 +12,7 @@ import (
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/relay/channel/openrouter"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	relayconstant "github.com/QuantumNous/new-api/relay/constant"
 	"github.com/QuantumNous/new-api/relay/helper"
 	"github.com/QuantumNous/new-api/service"
 
@@ -20,6 +21,7 @@ import (
 	"github.com/bytedance/gopkg/util/gopool"
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
+	"github.com/tidwall/gjson"
 )
 
 func sendStreamData(c *gin.Context, info *relaycommon.RelayInfo, data string, forceFormat bool, thinkToContent bool) error {
@@ -565,6 +567,14 @@ func OpenaiHandlerWithUsage(c *gin.Context, info *relaycommon.RelayInfo, resp *h
 		return nil, types.NewOpenAIError(err, types.ErrorCodeReadResponseBodyFailed, http.StatusInternalServerError)
 	}
 
+	// Normalize image responses to OpenAI Images shape so clients can always use data[0].url
+	if info != nil && (info.RelayMode == relayconstant.RelayModeImagesGenerations ||
+		info.RelayMode == relayconstant.RelayModeImagesEdits) {
+		if normalized, ok := normalizeOpenAIImageResponse(responseBody); ok {
+			responseBody = normalized
+		}
+	}
+
 	var usageResp dto.SimpleResponse
 	err = common.Unmarshal(responseBody, &usageResp)
 	if err != nil {
@@ -590,6 +600,58 @@ func OpenaiHandlerWithUsage(c *gin.Context, info *relaycommon.RelayInfo, resp *h
 	}
 	applyUsagePostProcessing(info, &usageResp.Usage, responseBody)
 	return &usageResp.Usage, nil
+}
+
+// normalizeOpenAIImageResponse rewrites vendor-specific image JSON into the
+// standard OpenAI Images response: {created, data:[{url|b64_json|revised_prompt}], usage?}.
+func normalizeOpenAIImageResponse(body []byte) ([]byte, bool) {
+	dataArr := gjson.GetBytes(body, "data")
+	if !dataArr.IsArray() || len(dataArr.Array()) == 0 {
+		return nil, false
+	}
+	out := dto.ImageResponse{
+		Created: gjson.GetBytes(body, "created").Int(),
+		Data:    make([]dto.ImageData, 0, len(dataArr.Array())),
+	}
+	if out.Created == 0 {
+		out.Created = gjson.GetBytes(body, "created_at").Int()
+	}
+	for _, item := range dataArr.Array() {
+		d := dto.ImageData{
+			Url:           strings.TrimSpace(item.Get("url").String()),
+			B64Json:       strings.TrimSpace(item.Get("b64_json").String()),
+			RevisedPrompt: strings.TrimSpace(item.Get("revised_prompt").String()),
+		}
+		// Some gateways only return download_url
+		if d.Url == "" {
+			d.Url = strings.TrimSpace(item.Get("download_url").String())
+		}
+		if d.Url == "" && d.B64Json == "" {
+			continue
+		}
+		out.Data = append(out.Data, d)
+	}
+	if len(out.Data) == 0 {
+		return nil, false
+	}
+	normalized, err := common.Marshal(out)
+	if err != nil {
+		return nil, false
+	}
+	// Preserve usage when present (gpt-image token billing)
+	if usageRaw := gjson.GetBytes(body, "usage").Raw; usageRaw != "" && usageRaw != "null" {
+		var base map[string]any
+		if err := common.Unmarshal(normalized, &base); err == nil {
+			var usage any
+			if err := common.Unmarshal([]byte(usageRaw), &usage); err == nil {
+				base["usage"] = usage
+				if withUsage, err := common.Marshal(base); err == nil {
+					return withUsage, true
+				}
+			}
+		}
+	}
+	return normalized, true
 }
 
 func applyUsagePostProcessing(info *relaycommon.RelayInfo, usage *dto.Usage, responseBody []byte) {
