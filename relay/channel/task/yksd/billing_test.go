@@ -162,3 +162,28 @@ func TestEstimateBilling1080pReferenceVideo(t *testing.T) {
 		t.Fatalf("effective=%v ratio=%v", got, ratio)
 	}
 }
+
+func TestEstimateBilling2kAnd4kReferenceVideo(t *testing.T) {
+	info := &relaycommon.RelayInfo{OriginModelName: "sd_2.0_special"}
+	info.PriceData = types.PriceData{ModelPrice: 0.84}
+	for _, tc := range []struct {
+		resolution string
+		want       float64
+	}{
+		{"2k", 1.33},
+		{"4k", 1.35},
+	} {
+		body := map[string]interface{}{
+			"resolution":       tc.resolution,
+			"reference_videos": []interface{}{"https://example.com/a.mp4"},
+		}
+		ratio, ok := referenceVideoBillingRatio(info, body)
+		if !ok {
+			t.Fatalf("%s: expected ratio", tc.resolution)
+		}
+		got := 0.84 * ratio
+		if got < tc.want-0.001 || got > tc.want+0.001 {
+			t.Fatalf("%s effective=%v want %v", tc.resolution, got, tc.want)
+		}
+	}
+}

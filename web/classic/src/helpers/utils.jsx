@@ -681,6 +681,7 @@ export const calculateModelPrice = ({
             labelKey: '1080p',
             value: formatSecPrice(resMap['1080p']),
           },
+          { key: '2k', labelKey: '2K', value: formatSecPrice(resMap['2k']) },
           { key: '4k', labelKey: '4K', value: formatSecPrice(resMap['4k']) },
           {
             key: 'other',
