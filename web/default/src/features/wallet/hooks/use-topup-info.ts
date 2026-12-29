@@ -207,6 +207,8 @@ export function useTopupInfo() {
         xunhu_pay_methods: parseXunhuPayMethods(
           response.data.xunhu_pay_methods
         ),
+        wechatpay_min_topup: Number(response.data.wechatpay_min_topup) || 1,
+        wechatpay_unit_price: Number(response.data.wechatpay_unit_price) || 1,
       }
 
       setTopupInfo(processedData)

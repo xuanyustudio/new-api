@@ -16,6 +16,7 @@ func SetApiRouter(router *gin.Engine) {
 	apiRouter.Use(middleware.RouteTag("api"))
 	apiRouter.Use(gzip.Gzip(gzip.DefaultCompression, gzip.WithExcludedPaths([]string{
 		"/api/xunhu/notify",
+		"/api/wechatpay/notify",
 		"/api/stripe/webhook",
 		"/api/creem/webhook",
 		"/api/waffo/webhook",
@@ -32,6 +33,7 @@ func SetApiRouter(router *gin.Engine) {
 		//apiRouter.POST("/waffo-pancake/webhook", controller.WaffoPancakeWebhook)
 		apiRouter.POST("/xunhu/notify", controller.XunhuNotify)
 		apiRouter.GET("/xunhu/notify", controller.XunhuNotify)
+		apiRouter.POST("/wechatpay/notify", controller.WechatPayNotify)
 		apiRouter.POST("/user/epay/notify", controller.EpayNotify)
 		apiRouter.GET("/user/epay/notify", controller.EpayNotify)
 		apiRouter.POST("/subscription/epay/notify", controller.SubscriptionEpayNotify)
@@ -121,6 +123,9 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.POST("/xunhu/amount", controller.RequestXunhuAmount)
 				selfRoute.POST("/xunhu/pay", middleware.CriticalRateLimit(), controller.RequestXunhuPay)
 				selfRoute.POST("/xunhu/sync", controller.RequestXunhuSync)
+				selfRoute.POST("/wechatpay/amount", controller.RequestWechatPayAmount)
+				selfRoute.POST("/wechatpay/pay", middleware.CriticalRateLimit(), controller.RequestWechatPay)
+				selfRoute.POST("/wechatpay/sync", controller.RequestWechatPaySync)
 				selfRoute.POST("/aff_transfer", controller.TransferAffQuota)
 				selfRoute.PUT("/setting", controller.UpdateUserSetting)
 

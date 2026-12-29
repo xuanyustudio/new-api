@@ -69,6 +69,22 @@ export type XunhuSyncResponse = ApiResponse<
     }
   | string
 >
+export type WechatPayPaymentResponse = ApiResponse<
+  | {
+      code_url?: string
+      h5_url?: string
+      trade_no?: string
+      money?: string
+    }
+  | string
+>
+export type WechatPaySyncResponse = ApiResponse<
+  | {
+      status?: string
+      paid?: boolean
+    }
+  | string
+>
 
 /**
  * Creem product configuration
@@ -178,6 +194,12 @@ export interface TopupInfo {
   xunhu_min_topup?: number
   /** Unit price in CNY for XunhuPay */
   xunhu_unit_price?: number
+  /** Whether official WeChat Pay topup is enabled */
+  enable_wechatpay_topup?: boolean
+  /** Minimum topup amount for official WeChat Pay */
+  wechatpay_min_topup?: number
+  /** Unit price in CNY for official WeChat Pay */
+  wechatpay_unit_price?: number
   /** Whether redemption code usage is enabled */
   enable_redemption?: boolean
   /** Whether compliance confirmation has been completed */
@@ -240,6 +262,16 @@ export interface XunhuPaymentRequest {
   amount: number
   /** Payment channel: wxpay | alipay */
   payment_method: string
+}
+
+/**
+ * Official WeChat Pay payment request parameters
+ */
+export interface WechatPayPaymentRequest {
+  /** Topup amount */
+  amount: number
+  /** Client hint: mobile uses H5 when available */
+  client?: 'mobile' | 'desktop'
 }
 
 /**

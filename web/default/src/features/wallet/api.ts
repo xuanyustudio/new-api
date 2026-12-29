@@ -41,6 +41,9 @@ import type {
   XunhuPaymentRequest,
   XunhuPaymentResponse,
   XunhuSyncResponse,
+  WechatPayPaymentRequest,
+  WechatPayPaymentResponse,
+  WechatPaySyncResponse,
 } from './types'
 
 // ============================================================================
@@ -203,6 +206,46 @@ export async function syncXunhuPayment(
 ): Promise<XunhuSyncResponse> {
   const res = await api.post(
     '/api/user/xunhu/sync',
+    { trade_no: tradeNo },
+    {
+      skipBusinessError: true,
+    } as Record<string, unknown>
+  )
+  return res.data
+}
+
+/**
+ * Calculate payment amount for official WeChat Pay
+ */
+export async function calculateWechatPayAmount(
+  request: AmountRequest
+): Promise<AmountResponse> {
+  const res = await api.post('/api/user/wechatpay/amount', request, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+/**
+ * Request official WeChat Pay payment
+ */
+export async function requestWechatPayPayment(
+  request: WechatPayPaymentRequest
+): Promise<WechatPayPaymentResponse> {
+  const res = await api.post('/api/user/wechatpay/pay', request, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+/**
+ * Poll official WeChat Pay order status and credit if paid
+ */
+export async function syncWechatPayPayment(
+  tradeNo: string
+): Promise<WechatPaySyncResponse> {
+  const res = await api.post(
+    '/api/user/wechatpay/sync',
     { trade_no: tradeNo },
     {
       skipBusinessError: true,

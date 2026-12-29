@@ -83,6 +83,9 @@ interface RechargeFormCardProps {
   xunhuPayMethods?: XunhuPayMethod[]
   xunhuMinTopup?: number
   onXunhuMethodSelect?: (method: XunhuPayMethod) => void
+  enableWechatPayTopup?: boolean
+  wechatPayMinTopup?: number
+  onWechatPaySelect?: () => void
 }
 
 export function RechargeFormCard({
@@ -117,6 +120,9 @@ export function RechargeFormCard({
   xunhuPayMethods,
   xunhuMinTopup,
   onXunhuMethodSelect,
+  enableWechatPayTopup,
+  wechatPayMinTopup,
+  onWechatPaySelect,
 }: RechargeFormCardProps) {
   const { t } = useTranslation()
   const [localAmount, setLocalAmount] = useState(topupAmount.toString())
@@ -138,7 +144,8 @@ export function RechargeFormCard({
     topupInfo?.enable_stripe_topup ||
     enableWaffoTopup ||
     enableWaffoPancakeTopup ||
-    enableXunhuTopup
+    enableXunhuTopup ||
+    enableWechatPayTopup
   const hasAnyTopup = hasConfigurableTopup || enableCreemTopup
   const hasStandardPaymentMethods =
     Array.isArray(topupInfo?.pay_methods) && topupInfo.pay_methods.length > 0
@@ -363,7 +370,9 @@ export function RechargeFormCard({
                       )
                     })}
                   </div>
-                ) : hasWaffoPaymentMethods || hasXunhuPaymentMethods ? null : (
+                ) : hasWaffoPaymentMethods ||
+                  hasXunhuPaymentMethods ||
+                  enableWechatPayTopup ? null : (
                   <Alert>
                     <AlertDescription>
                       {t(
@@ -477,6 +486,52 @@ export function RechargeFormCard({
                     </div>
                   </div>
                 )}
+
+              {enableWechatPayTopup && onWechatPaySelect && (
+                <div className='space-y-2.5 sm:space-y-3'>
+                  <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+                    {t('Official WeChat Pay')}
+                  </Label>
+                  <div className='grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-3'>
+                    {(() => {
+                      const wechatPayMin = wechatPayMinTopup || 0
+                      const belowMin = wechatPayMin > topupAmount
+                      const button = (
+                        <Button
+                          variant='outline'
+                          onClick={() => onWechatPaySelect()}
+                          disabled={belowMin || !!paymentLoading}
+                          className='h-9 min-w-0 justify-start gap-2 rounded-lg px-3'
+                        >
+                          {paymentLoading === 'wechatpay' ? (
+                            <Loader2 className='h-4 w-4 animate-spin' />
+                          ) : (
+                            getPaymentIcon('wechatpay')
+                          )}
+                          <span className='truncate'>
+                            {t('Official WeChat Pay')}
+                          </span>
+                        </Button>
+                      )
+
+                      return belowMin ? (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger render={button}></TooltipTrigger>
+                            <TooltipContent>
+                              {t('Minimum topup amount: {{amount}}', {
+                                amount: wechatPayMin,
+                              })}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      ) : (
+                        button
+                      )
+                    })()}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>

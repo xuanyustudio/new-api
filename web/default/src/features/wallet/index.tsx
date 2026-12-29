@@ -29,6 +29,7 @@ import { PaymentConfirmDialog } from './components/dialogs/payment-confirm-dialo
 import { TransferDialog } from './components/dialogs/transfer-dialog'
 import { RechargeFormCard } from './components/recharge-form-card'
 import { XunhuQrDialog } from './components/xunhu-qr-dialog'
+import { WechatPayQrDialog } from './components/wechatpay-qr-dialog'
 import { SubscriptionPlansCard } from './components/subscription-plans-card'
 import { WalletStatsCard } from './components/wallet-stats-card'
 import { DEFAULT_DISCOUNT_RATE } from './constants'
@@ -41,6 +42,7 @@ import {
   useWaffoPayment,
   useWaffoPancakePayment,
   useXunhuPayment,
+  useWechatPayPayment,
 } from './hooks'
 import {
   getDefaultPaymentType,
@@ -134,6 +136,17 @@ export function Wallet(props: WalletProps) {
     },
   })
 
+  const {
+    processWechatPayPayment,
+    qrPayload: wechatPayQrPayload,
+    closeQrDialog: closeWechatPayQrDialog,
+    syncTradeNo: syncWechatPayTradeNo,
+  } = useWechatPayPayment({
+    onPaid: async () => {
+      await fetchUser()
+    },
+  })
+
   useEffect(() => {
     fetchUser()
   }, [fetchUser])
@@ -147,10 +160,14 @@ export function Wallet(props: WalletProps) {
     if (tradeNo) {
       void syncXunhuTradeNo(tradeNo)
     }
-    if (props.initialShowHistory || tradeNo) {
+    const wechatPayTradeNo = params.get('wechatpay_trade_no')
+    if (wechatPayTradeNo) {
+      void syncWechatPayTradeNo(wechatPayTradeNo)
+    }
+    if (props.initialShowHistory || tradeNo || wechatPayTradeNo) {
       window.history.replaceState({}, '', window.location.pathname)
     }
-  }, [props.initialShowHistory, syncXunhuTradeNo])
+  }, [props.initialShowHistory, syncXunhuTradeNo, syncWechatPayTradeNo])
 
   // Initialize topup amount when topup info is loaded
   useEffect(() => {
@@ -278,6 +295,15 @@ export function Wallet(props: WalletProps) {
     }
   }
 
+  const handleWechatPaySelect = async () => {
+    setPaymentLoading('wechatpay')
+    try {
+      await processWechatPayPayment(topupAmount)
+    } finally {
+      setPaymentLoading(null)
+    }
+  }
+
   // Get discount rate for current topup amount
   const getDiscountRate = useCallback(() => {
     return topupInfo?.discount?.[topupAmount] || DEFAULT_DISCOUNT_RATE
@@ -346,6 +372,9 @@ export function Wallet(props: WalletProps) {
                   xunhuPayMethods={topupInfo?.xunhu_pay_methods}
                   xunhuMinTopup={topupInfo?.xunhu_min_topup}
                   onXunhuMethodSelect={handleXunhuMethodSelect}
+                  enableWechatPayTopup={topupInfo?.enable_wechatpay_topup}
+                  wechatPayMinTopup={topupInfo?.wechatpay_min_topup}
+                  onWechatPaySelect={handleWechatPaySelect}
                 />
               </div>
 
@@ -408,6 +437,16 @@ export function Wallet(props: WalletProps) {
         onOpenChange={(open) => {
           if (!open) {
             closeXunhuQrDialog()
+          }
+        }}
+      />
+
+      <WechatPayQrDialog
+        open={!!wechatPayQrPayload}
+        qrPayload={wechatPayQrPayload}
+        onOpenChange={(open) => {
+          if (!open) {
+            closeWechatPayQrDialog()
           }
         }}
       />

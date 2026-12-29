@@ -53,6 +53,7 @@ const PAYMENT_METHOD_MAP = {
   creem: 'Creem',
   waffo: 'Waffo',
   xunhu: '虎皮椒',
+  wechatpay: '官方微信支付',
   alipay: '支付宝',
   wxpay: '微信',
 };

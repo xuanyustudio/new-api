@@ -96,6 +96,7 @@ func GetTopUpInfo(c *gin.Context) {
 	}
 
 	enableXunhu := isXunhuTopUpEnabled()
+	enableWechatPay := isWechatPayTopUpEnabled()
 
 	data := gin.H{
 		"enable_online_topup":              isEpayTopUpEnabled(),
@@ -104,6 +105,7 @@ func GetTopUpInfo(c *gin.Context) {
 		"enable_waffo_topup":               enableWaffo,
 		"enable_waffo_pancake_topup":       enableWaffoPancake,
 		"enable_xunhu_topup":               enableXunhu,
+		"enable_wechatpay_topup":           enableWechatPay,
 		"enable_redemption":                complianceConfirmed,
 		"payment_compliance_confirmed":     complianceConfirmed,
 		"payment_compliance_terms_version": operation_setting.CurrentComplianceTermsVersion,
@@ -127,6 +129,8 @@ func GetTopUpInfo(c *gin.Context) {
 		"waffo_pancake_min_topup": setting.WaffoPancakeMinTopUp,
 		"xunhu_min_topup":         setting.XunhuMinTopUp,
 		"xunhu_unit_price":        setting.XunhuUnitPrice,
+		"wechatpay_min_topup":     setting.WechatPayMinTopUp,
+		"wechatpay_unit_price":    setting.WechatPayUnitPrice,
 		"amount_options":          operation_setting.GetPaymentSetting().AmountOptions,
 		"discount":                operation_setting.GetPaymentSetting().AmountDiscount,
 		"topup_link":              common.TopUpLink,
@@ -526,6 +530,28 @@ func AdminCompleteTopUp(c *gin.Context) {
 				return
 			}
 			logger.LogWarn(c.Request.Context(), fmt.Sprintf("虎皮椒查单失败，回退管理员补单 trade_no=%s error=%q", req.TradeNo, err.Error()))
+			if err := model.ManualCompleteTopUp(req.TradeNo, c.ClientIP()); err != nil {
+				common.ApiError(c, err)
+				return
+			}
+			common.ApiSuccess(c, nil)
+			return
+		}
+		common.ApiSuccess(c, nil)
+		return
+	}
+
+	if topUp := model.GetTopUpByTradeNo(req.TradeNo); topUp != nil && topUp.PaymentProvider == model.PaymentProviderWechatPay {
+		if err := SyncWechatPayTopUpByQuery(req.TradeNo, c.ClientIP()); err != nil {
+			if topUp = model.GetTopUpByTradeNo(req.TradeNo); topUp != nil && topUp.Status == common.TopUpStatusSuccess {
+				common.ApiSuccess(c, nil)
+				return
+			}
+			if strings.Contains(err.Error(), "未支付") {
+				common.ApiError(c, err)
+				return
+			}
+			logger.LogWarn(c.Request.Context(), fmt.Sprintf("官方微信查单失败，回退管理员补单 trade_no=%s error=%q", req.TradeNo, err.Error()))
 			if err := model.ManualCompleteTopUp(req.TradeNo, c.ClientIP()); err != nil {
 				common.ApiError(c, err)
 				return

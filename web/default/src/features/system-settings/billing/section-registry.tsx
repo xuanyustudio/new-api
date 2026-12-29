@@ -210,6 +210,18 @@ const BILLING_SECTIONS = [
           XunhuUnitPrice: settings.XunhuUnitPrice ?? 1,
           XunhuMinTopUp: settings.XunhuMinTopUp ?? 1,
         }}
+        wechatPayDefaultValues={{
+          WechatPayEnabled: settings.WechatPayEnabled ?? false,
+          WechatPayAppId: settings.WechatPayAppId ?? '',
+          WechatPayMchId: settings.WechatPayMchId ?? '',
+          WechatPayApiV3Key: settings.WechatPayApiV3Key ?? '',
+          WechatPaySerialNo: settings.WechatPaySerialNo ?? '',
+          WechatPayPrivateKey: settings.WechatPayPrivateKey ?? '',
+          WechatPayPublicKey: settings.WechatPayPublicKey ?? '',
+          WechatPayPublicKeyId: settings.WechatPayPublicKeyId ?? '',
+          WechatPayUnitPrice: settings.WechatPayUnitPrice ?? 1,
+          WechatPayMinTopUp: settings.WechatPayMinTopUp ?? 1,
+        }}
         complianceDefaults={{
           confirmed: settings['payment_setting.compliance_confirmed'] ?? false,
           termsVersion:

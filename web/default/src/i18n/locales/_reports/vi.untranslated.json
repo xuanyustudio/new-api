@@ -1,16 +1,19 @@
 {
   "83zi SD2 uses sd2.83zi.com; Mingiz Xinghe uses api.shishikeji.com with model mingiz-sd2.": "83zi SD2 uses sd2.83zi.com; Mingiz Xinghe uses api.shishikeji.com with model mingiz-sd2.",
-  "acknowledge the related legal risks": "acknowledge the related legal risks",
   "Base input and output token prices for this tier.": "Base input and output token prices for this tier.",
+  "Channel Key must be AK|SK or AK|SK|Region; Base URL optional (defaults to ark.cn-beijing.volcengineapi.com)": "Channel Key must be AK|SK or AK|SK|Region; Base URL optional (defaults to ark.cn-beijing.volcengineapi.com)",
+  "Channel Key must be AK|SK or AK|SK|Region; Base URL optional (uses platform default host when empty)": "Channel Key must be AK|SK or AK|SK|Region; Base URL optional (uses platform default host when empty)",
   "Channel whose Base URL points to 83zi (e.g. http://s.83zi.com) and Key is that site sk-": "Channel whose Base URL points to 83zi (e.g. http://s.83zi.com) and Key is that site sk-",
+  "Choose China or overseas endpoint; does not replace the other. Channel Key still uses AK|SK.": "Choose China or overseas endpoint; does not replace the other. Channel Key still uses AK|SK.",
   "Confirm and enable": "Confirm and enable",
+  "Direct Volcengine Ark private asset APIs with console AK/SK (parallel to 83zi)": "Direct Volcengine Ark private asset APIs with console AK/SK (parallel to 83zi)",
   "Each tier supports up to 2 conditions. The last tier without conditions is the fallback.": "Each tier supports up to 2 conditions. The last tier without conditions is the fallback.",
   "Expose /api/seedance asset-group and real-person endpoints": "Expose /api/seedance asset-group and real-person endpoints",
+  "Expose /api/seedance/official asset-group and real-person endpoints": "Expose /api/seedance/official asset-group and real-person endpoints",
   "Failed to confirm compliance": "Failed to confirm compliance",
   "I have read and understood the above compliance reminder": "I have read and understood the above compliance reminder",
   "I have read and understood the above compliance reminder, acknowledge the related legal risks, and confirm that I bear legal responsibility arising from deployment, operation, and charging behavior.": "I have read and understood the above compliance reminder, acknowledge the related legal risks, and confirm that I bear legal responsibility arising from deployment, operation, and charging behavior.",
   "If you provide generative AI services to the public in mainland China, you will fulfill legal obligations including filing, security assessment, content safety, complaint handling, generated content labeling, log retention, and personal information protection.": "If you provide generative AI services to the public in mainland China, you will fulfill legal obligations including filing, security assessment, content safety, complaint handling, generated content labeling, log retention, and personal information protection.",
-  "operation and charging behavior": "operation and charging behavior",
   "Payment, redemption codes, subscription plans, and invitation rewards are locked until the root administrator confirms the compliance terms.": "Payment, redemption codes, subscription plans, and invitation rewards are locked until the root administrator confirms the compliance terms.",
   "Please type the following text to confirm:": "Please type the following text to confirm:",
   "Proxy seedance asset APIs to an 83zi gateway channel with local user ownership": "Proxy seedance asset APIs to an 83zi gateway channel with local user ownership",
@@ -28,5 +31,7 @@
   "You commit to using upstream APIs, accounts, keys, quotas, and service capabilities only within the scope of lawful authorization obtained from upstream service providers, model service providers, or relevant rights holders, and will not conduct unauthorized resale, trafficking, distribution, or other non-compliant commercialization.": "You commit to using upstream APIs, accounts, keys, quotas, and service capabilities only within the scope of lawful authorization obtained from upstream service providers, model service providers, or relevant rights holders, and will not conduct unauthorized resale, trafficking, distribution, or other non-compliant commercialization.",
   "You have legally obtained authorization for the connected model APIs, accounts, keys, and quotas.": "You have legally obtained authorization for the connected model APIs, accounts, keys, and quotas.",
   "You understand and independently bear legal responsibility arising from deployment, operation, and charging behavior.": "You understand and independently bear legal responsibility arising from deployment, operation, and charging behavior.",
-  "You understand this compliance reminder is only for risk notice and does not constitute legal advice, a compliance review conclusion, or a guarantee of the legality of your use of this system; you should consult professional legal or compliance advisors based on your actual business scenario.": "You understand this compliance reminder is only for risk notice and does not constitute legal advice, a compliance review conclusion, or a guarantee of the legality of your use of this system; you should consult professional legal or compliance advisors based on your actual business scenario."
+  "You understand this compliance reminder is only for risk notice and does not constitute legal advice, a compliance review conclusion, or a guarantee of the legality of your use of this system; you should consult professional legal or compliance advisors based on your actual business scenario.": "You understand this compliance reminder is only for risk notice and does not constitute legal advice, a compliance review conclusion, or a guarantee of the legality of your use of this system; you should consult professional legal or compliance advisors based on your actual business scenario.",
+  "acknowledge the related legal risks": "acknowledge the related legal risks",
+  "operation and charging behavior": "operation and charging behavior"
 }
