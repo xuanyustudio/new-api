@@ -47,6 +47,7 @@ const EMPTY_MODEL = {
   resPrice480p: '',
   resPrice720p: '',
   resPrice1080p: '',
+  resPrice2k: '',
   resPrice4k: '',
   resPriceOther: '',
   rawRatios: {
@@ -119,6 +120,7 @@ const hasAnyResolutionTier = (model) =>
     model.resPrice480p,
     model.resPrice720p,
     model.resPrice1080p,
+    model.resPrice2k,
     model.resPrice4k,
     model.resPriceOther,
   ].some((v) => hasValue(v));
@@ -132,6 +134,7 @@ const buildResolutionPriceMap = (model) => {
     ['480p', model.resPrice480p],
     ['720p', model.resPrice720p],
     ['1080p', model.resPrice1080p],
+    ['2k', model.resPrice2k],
     ['4k', model.resPrice4k],
     ['other', model.resPriceOther],
   ];
@@ -150,6 +153,7 @@ const readResolutionPrices = (raw) => {
       resPrice480p: '',
       resPrice720p: '',
       resPrice1080p: '',
+      resPrice2k: '',
       resPrice4k: '',
       resPriceOther: '',
     };
@@ -158,6 +162,7 @@ const readResolutionPrices = (raw) => {
     resPrice480p: toNumericString(raw['480p']),
     resPrice720p: toNumericString(raw['720p']),
     resPrice1080p: toNumericString(raw['1080p']),
+    resPrice2k: toNumericString(raw['2k']),
     resPrice4k: toNumericString(raw['4k']),
     resPriceOther: toNumericString(raw.other),
   };
@@ -618,6 +623,7 @@ export const buildPreviewRows = (model, t) => {
             hasValue(model.resPrice1080p)
               ? `1080p=$${model.resPrice1080p}`
               : null,
+            hasValue(model.resPrice2k) ? `2k=$${model.resPrice2k}` : null,
             hasValue(model.resPrice4k) ? `4k=$${model.resPrice4k}` : null,
             hasValue(model.resPriceOther)
               ? `other=$${model.resPriceOther}`
@@ -1124,6 +1130,7 @@ export function useModelPricingEditorState({
           resPrice480p: selectedModel.resPrice480p,
           resPrice720p: selectedModel.resPrice720p,
           resPrice1080p: selectedModel.resPrice1080p,
+          resPrice2k: selectedModel.resPrice2k,
           resPrice4k: selectedModel.resPrice4k,
           resPriceOther: selectedModel.resPriceOther,
           inputPrice: selectedModel.inputPrice,

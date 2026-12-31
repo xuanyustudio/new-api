@@ -77,6 +77,8 @@ export const channelFormSchema = z.object({
   volcengine_video_api_style: z
     .enum(['auto', 'official', 'openai'])
     .optional(), // VolcEngine/DoubaoVideo: video API path style
+  volcengine_asset_auth: z.boolean().optional(),
+  volcengine_asset_group_id: z.string().optional(),
   megabyai_face_pass: z.boolean().optional(), // megabyai: face-pass (default on)
   megabyai_face_single_eye: z.boolean().optional(), // megabyai: single-eye mask (default on)
   megabyai_face_size: z.number().int().min(1).max(10).optional(), // megabyai: mask size 1-10 (default 5)
@@ -87,6 +89,17 @@ export const channelFormSchema = z.object({
   upstream_model_update_check_enabled: z.boolean().optional(),
   upstream_model_update_auto_sync_enabled: z.boolean().optional(),
   upstream_model_update_ignored_models: z.string().optional(),
+  // Aistarslab / OpenAPI price sync
+  upstream_price_sync_enabled: z.boolean().optional(),
+  upstream_price_markup_percent: z.number().min(0).max(1000).optional(),
+  upstream_price_credits_per_yuan: z.number().positive().optional(),
+  upstream_price_sync_interval_minutes: z.number().int().min(5).max(1440).optional(),
+  upstream_openapi_base_url: z.string().optional(),
+  upstream_public_alias_enabled: z.boolean().optional(),
+  upstream_public_alias_prefix: z.string().optional(),
+  upstream_public_alias_style: z
+    .enum(['slug', 'channel_slug', 'opaque'])
+    .optional(),
 })
 
 export type ChannelFormValues = z.infer<typeof channelFormSchema>
@@ -142,6 +155,8 @@ export const CHANNEL_FORM_DEFAULT_VALUES: ChannelFormValues = {
   allow_speed: false,
   claude_beta_query: false,
   volcengine_video_api_style: 'auto',
+  volcengine_asset_auth: false,
+  volcengine_asset_group_id: '',
   megabyai_face_pass: true,
   megabyai_face_single_eye: true,
   megabyai_face_size: 5,
@@ -151,6 +166,14 @@ export const CHANNEL_FORM_DEFAULT_VALUES: ChannelFormValues = {
   upstream_model_update_check_enabled: false,
   upstream_model_update_auto_sync_enabled: false,
   upstream_model_update_ignored_models: '',
+  upstream_price_sync_enabled: false,
+  upstream_price_markup_percent: 20,
+  upstream_price_credits_per_yuan: 100,
+  upstream_price_sync_interval_minutes: 60,
+  upstream_openapi_base_url: '',
+  upstream_public_alias_enabled: false,
+  upstream_public_alias_prefix: 'xc',
+  upstream_public_alias_style: 'slug',
 }
 
 // ============================================================================
@@ -203,6 +226,8 @@ export function transformChannelToFormDefaults(
   let allowSpeed = false
   let claudeBetaQuery = false
   let volcengineVideoApiStyle: 'auto' | 'official' | 'openai' = 'auto'
+  let volcengineAssetAuth = false
+  let volcengineAssetGroupId = ''
   let megabyaiFacePass = true
   let megabyaiFaceSingleEye = true
   let megabyaiFaceSize = 5
@@ -212,6 +237,14 @@ export function transformChannelToFormDefaults(
   let upstreamModelUpdateCheckEnabled = false
   let upstreamModelUpdateAutoSyncEnabled = false
   let upstreamModelUpdateIgnoredModels = ''
+  let upstreamPriceSyncEnabled = false
+  let upstreamPriceMarkupPercent = 20
+  let upstreamPriceCreditsPerYuan = 100
+  let upstreamPriceSyncIntervalMinutes = 60
+  let upstreamOpenapiBaseUrl = ''
+  let upstreamPublicAliasEnabled = false
+  let upstreamPublicAliasPrefix = 'xc'
+  let upstreamPublicAliasStyle: 'slug' | 'channel_slug' | 'opaque' = 'slug'
 
   if (channel.settings) {
     try {
@@ -233,6 +266,11 @@ export function transformChannelToFormDefaults(
       ) {
         volcengineVideoApiStyle = parsed.volcengine_video_api_style
       }
+      volcengineAssetAuth = parsed.volcengine_asset_auth === true
+      volcengineAssetGroupId =
+        typeof parsed.volcengine_asset_group_id === 'string'
+          ? parsed.volcengine_asset_group_id
+          : ''
       // nil / missing => on; only explicit false turns off
       megabyaiFacePass = parsed.megabyai_face_pass !== false
       megabyaiFaceSingleEye = parsed.megabyai_face_single_eye !== false
@@ -261,6 +299,42 @@ export function transformChannelToFormDefaults(
       )
         ? parsed.upstream_model_update_ignored_models.join(',')
         : ''
+      upstreamPriceSyncEnabled = parsed.upstream_price_sync_enabled === true
+      {
+        const markup = Number(parsed.upstream_price_markup_percent)
+        upstreamPriceMarkupPercent =
+          Number.isFinite(markup) && markup >= 0 ? markup : 20
+      }
+      {
+        const credits = Number(parsed.upstream_price_credits_per_yuan)
+        upstreamPriceCreditsPerYuan =
+          Number.isFinite(credits) && credits > 0 ? credits : 100
+      }
+      {
+        const interval = Number(parsed.upstream_price_sync_interval_minutes)
+        upstreamPriceSyncIntervalMinutes =
+          Number.isFinite(interval) && interval >= 5
+            ? Math.floor(interval)
+            : 60
+      }
+      upstreamOpenapiBaseUrl =
+        typeof parsed.upstream_openapi_base_url === 'string'
+          ? parsed.upstream_openapi_base_url
+          : ''
+      upstreamPublicAliasEnabled =
+        parsed.upstream_public_alias_enabled === true
+      upstreamPublicAliasPrefix =
+        typeof parsed.upstream_public_alias_prefix === 'string' &&
+        parsed.upstream_public_alias_prefix.trim()
+          ? parsed.upstream_public_alias_prefix.trim()
+          : 'xc'
+      if (
+        parsed.upstream_public_alias_style === 'channel_slug' ||
+        parsed.upstream_public_alias_style === 'opaque' ||
+        parsed.upstream_public_alias_style === 'slug'
+      ) {
+        upstreamPublicAliasStyle = parsed.upstream_public_alias_style
+      }
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('Failed to parse channel settings:', error)
@@ -307,6 +381,8 @@ export function transformChannelToFormDefaults(
     allow_speed: allowSpeed,
     claude_beta_query: claudeBetaQuery,
     volcengine_video_api_style: volcengineVideoApiStyle,
+    volcengine_asset_auth: volcengineAssetAuth,
+    volcengine_asset_group_id: volcengineAssetGroupId,
     megabyai_face_pass: megabyaiFacePass,
     megabyai_face_single_eye: megabyaiFaceSingleEye,
     megabyai_face_size: megabyaiFaceSize,
@@ -317,6 +393,14 @@ export function transformChannelToFormDefaults(
     upstream_model_update_check_enabled: upstreamModelUpdateCheckEnabled,
     upstream_model_update_auto_sync_enabled: upstreamModelUpdateAutoSyncEnabled,
     upstream_model_update_ignored_models: upstreamModelUpdateIgnoredModels,
+    upstream_price_sync_enabled: upstreamPriceSyncEnabled,
+    upstream_price_markup_percent: upstreamPriceMarkupPercent,
+    upstream_price_credits_per_yuan: upstreamPriceCreditsPerYuan,
+    upstream_price_sync_interval_minutes: upstreamPriceSyncIntervalMinutes,
+    upstream_openapi_base_url: upstreamOpenapiBaseUrl,
+    upstream_public_alias_enabled: upstreamPublicAliasEnabled,
+    upstream_public_alias_prefix: upstreamPublicAliasPrefix,
+    upstream_public_alias_style: upstreamPublicAliasStyle,
   }
 }
 
@@ -423,8 +507,27 @@ function buildSettingsJSON(formData: ChannelFormValues): string {
     } else if ('volcengine_video_api_style' in settingsObj) {
       delete settingsObj.volcengine_video_api_style
     }
-  } else if ('volcengine_video_api_style' in settingsObj) {
-    delete settingsObj.volcengine_video_api_style
+    if (formData.volcengine_asset_auth === true) {
+      settingsObj.volcengine_asset_auth = true
+    } else if ('volcengine_asset_auth' in settingsObj) {
+      delete settingsObj.volcengine_asset_auth
+    }
+    const assetGroupId = formData.volcengine_asset_group_id?.trim() || ''
+    if (assetGroupId) {
+      settingsObj.volcengine_asset_group_id = assetGroupId
+    } else if ('volcengine_asset_group_id' in settingsObj) {
+      delete settingsObj.volcengine_asset_group_id
+    }
+  } else {
+    if ('volcengine_video_api_style' in settingsObj) {
+      delete settingsObj.volcengine_video_api_style
+    }
+    if ('volcengine_asset_auth' in settingsObj) {
+      delete settingsObj.volcengine_asset_auth
+    }
+    if ('volcengine_asset_group_id' in settingsObj) {
+      delete settingsObj.volcengine_asset_group_id
+    }
   }
 
   // megabyai (type 65): face-pass (default on) + mask params
@@ -499,6 +602,41 @@ function buildSettingsJSON(formData: ChannelFormValues): string {
     if (typeof settingsObj.upstream_model_update_last_check_time !== 'number') {
       settingsObj.upstream_model_update_last_check_time = 0
     }
+
+    settingsObj.upstream_price_sync_enabled =
+      formData.upstream_price_sync_enabled === true
+    {
+      const markup = Number(formData.upstream_price_markup_percent)
+      settingsObj.upstream_price_markup_percent =
+        Number.isFinite(markup) && markup >= 0 ? markup : 20
+    }
+    {
+      const credits = Number(formData.upstream_price_credits_per_yuan)
+      settingsObj.upstream_price_credits_per_yuan =
+        Number.isFinite(credits) && credits > 0 ? credits : 100
+    }
+    {
+      const interval = Number(formData.upstream_price_sync_interval_minutes)
+      settingsObj.upstream_price_sync_interval_minutes =
+        Number.isFinite(interval) && interval >= 5 ? Math.floor(interval) : 60
+    }
+    settingsObj.upstream_openapi_base_url = String(
+      formData.upstream_openapi_base_url || ''
+    ).trim()
+    if (typeof settingsObj.upstream_price_sync_last_time !== 'number') {
+      settingsObj.upstream_price_sync_last_time = 0
+    }
+
+    settingsObj.upstream_public_alias_enabled =
+      formData.upstream_public_alias_enabled === true
+    settingsObj.upstream_public_alias_prefix = String(
+      formData.upstream_public_alias_prefix || 'xc'
+    ).trim() || 'xc'
+    settingsObj.upstream_public_alias_style =
+      formData.upstream_public_alias_style === 'channel_slug' ||
+      formData.upstream_public_alias_style === 'opaque'
+        ? formData.upstream_public_alias_style
+        : 'slug'
   }
 
   return JSON.stringify(settingsObj)

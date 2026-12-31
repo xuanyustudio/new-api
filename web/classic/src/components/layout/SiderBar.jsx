@@ -45,6 +45,7 @@ const routerMap = {
   detail: '/console',
   pricing: '/pricing',
   task: '/console/task',
+  imagehost: '/console/image-host',
   errorLog: '/console/error-logs',
   models: '/console/models',
   deployment: '/console/deployment',
@@ -105,6 +106,11 @@ const SiderBar = ({ onNavigate = () => {} }) => {
         to: '/task',
         className:
           localStorage.getItem('enable_task') === 'true' ? '' : 'tableHiddle',
+      },
+      {
+        text: t('图床'),
+        itemKey: 'imagehost',
+        to: '/image-host',
       },
     ];
 

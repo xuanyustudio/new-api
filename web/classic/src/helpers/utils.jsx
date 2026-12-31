@@ -681,6 +681,7 @@ export const calculateModelPrice = ({
             labelKey: '1080p',
             value: formatSecPrice(resMap['1080p']),
           },
+          { key: '2k', labelKey: '2K', value: formatSecPrice(resMap['2k']) },
           { key: '4k', labelKey: '4K', value: formatSecPrice(resMap['4k']) },
           {
             key: 'other',
@@ -964,18 +965,6 @@ export const getModelPriceItems = (
       label: t('模型价格'),
       value: priceData.price,
       suffix: priceData.isPerSecond ? ` / ${t('秒')}` : ` / ${t('次')}`,
-    });
-  }
-  if (
-    priceData.isPerSecond &&
-    priceData.upstreamCostMultiplier > 0 &&
-    priceData.upstreamCostMultiplier !== 1
-  ) {
-    items.push({
-      key: 'cost-mult',
-      label: t('上游 cost 乘数'),
-      value: String(priceData.upstreamCostMultiplier),
-      suffix: '',
     });
   }
   return items.filter(

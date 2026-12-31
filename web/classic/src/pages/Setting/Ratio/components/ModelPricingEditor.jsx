@@ -506,6 +506,15 @@ export default function ModelPricingEditor({
                       }
                     />
                     <PriceInput
+                      label='2K'
+                      value={selectedModel.resPrice2k}
+                      placeholder={t('例如 0.84')}
+                      suffix={t('$/秒')}
+                      onChange={(value) =>
+                        handleNumericFieldChange('resPrice2k', value)
+                      }
+                    />
+                    <PriceInput
                       label='4K'
                       value={selectedModel.resPrice4k}
                       placeholder={t('例如 2.4')}
@@ -523,7 +532,7 @@ export default function ModelPricingEditor({
                         handleNumericFieldChange('resPriceOther', value)
                       }
                       extraText={t(
-                        '启用分档时必填：请求分辨率未匹配 480p/720p/1080p/4K 时使用此价。',
+                        '启用分档时必填：请求分辨率未匹配 480p/720p/1080p/2K/4K 时使用此价。',
                       )}
                     />
                     <PriceInput

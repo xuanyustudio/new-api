@@ -244,9 +244,15 @@ function hasAdvancedSettingsValues(values: ChannelFormValues): boolean {
     values.claude_beta_query ||
     (values.volcengine_video_api_style &&
       values.volcengine_video_api_style !== 'auto') ||
+    values.volcengine_asset_auth ||
+    Boolean(values.volcengine_asset_group_id?.trim()) ||
     values.upstream_model_update_check_enabled ||
     values.upstream_model_update_auto_sync_enabled ||
-    values.upstream_model_update_ignored_models?.trim()
+    values.upstream_model_update_ignored_models?.trim() ||
+    values.upstream_price_sync_enabled ||
+    Boolean(values.upstream_openapi_base_url?.trim()) ||
+    values.upstream_public_alias_enabled ||
+    Boolean(values.upstream_public_alias_prefix?.trim())
   )
 }
 
@@ -405,6 +411,10 @@ export function ChannelMutateDrawer({
   const awsKeyType = form.watch('aws_key_type')
   const upstreamModelUpdateCheckEnabled = form.watch(
     'upstream_model_update_check_enabled'
+  )
+  const upstreamPriceSyncEnabled = form.watch('upstream_price_sync_enabled')
+  const upstreamPublicAliasEnabled = form.watch(
+    'upstream_public_alias_enabled'
   )
   const currentSettings = form.watch('settings')
   const {
@@ -2100,55 +2110,105 @@ export function ChannelMutateDrawer({
 
                 {/* VolcEngine / DoubaoVideo video API style */}
                 {(currentType === 45 || currentType === 54) && (
-                  <FormField
-                    control={form.control}
-                    name='volcengine_video_api_style'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('Video API Protocol')}</FormLabel>
-                        <Select
-                          items={[
-                            { value: 'auto', label: t('Auto detect') },
-                            {
-                              value: 'official',
-                              label: t('VolcEngine official API'),
-                            },
-                            {
-                              value: 'openai',
-                              label: t('OpenAI-compatible API'),
-                            },
-                          ]}
-                          onValueChange={field.onChange}
-                          value={field.value || 'auto'}
-                        >
+                  <>
+                    <FormField
+                      control={form.control}
+                      name='volcengine_video_api_style'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('Video API Protocol')}</FormLabel>
+                          <Select
+                            items={[
+                              { value: 'auto', label: t('Auto detect') },
+                              {
+                                value: 'official',
+                                label: t('VolcEngine official API'),
+                              },
+                              {
+                                value: 'openai',
+                                label: t('OpenAI-compatible API'),
+                              },
+                            ]}
+                            onValueChange={field.onChange}
+                            value={field.value || 'auto'}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent alignItemWithTrigger={false}>
+                              <SelectGroup>
+                                <SelectItem value='auto'>
+                                  {t('Auto detect')}
+                                </SelectItem>
+                                <SelectItem value='official'>
+                                  {t('VolcEngine official API')}
+                                </SelectItem>
+                                <SelectItem value='openai'>
+                                  {t('OpenAI-compatible API')}
+                                </SelectItem>
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            {t(
+                              'For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.'
+                            )}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name='volcengine_asset_auth'
+                      render={({ field }) => (
+                        <FormItem className='flex items-center justify-between gap-4'>
+                          <div className='space-y-1'>
+                            <FormLabel>
+                              {t('Asset authentication before create')}
+                            </FormLabel>
+                            <FormDescription>
+                              {t(
+                                'When enabled, image, video, and audio URLs are registered through the asset API and replaced with asset:// IDs before the video task is created. Existing asset:// values are kept. Leave the group ID empty to auto-create one group per channel.'
+                              )}
+                            </FormDescription>
+                          </div>
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
+                            <Switch
+                              checked={field.value === true}
+                              onCheckedChange={field.onChange}
+                            />
                           </FormControl>
-                          <SelectContent alignItemWithTrigger={false}>
-                            <SelectGroup>
-                              <SelectItem value='auto'>
-                                {t('Auto detect')}
-                              </SelectItem>
-                              <SelectItem value='official'>
-                                {t('VolcEngine official API')}
-                              </SelectItem>
-                              <SelectItem value='openai'>
-                                {t('OpenAI-compatible API')}
-                              </SelectItem>
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                        <FormDescription>
-                          {t(
-                            'For third-party proxies using VolcEngine protocol, choose official API or append /api/v3 to the base URL. OpenAI-compatible uses /v1/video/generations.'
-                          )}
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
+                        </FormItem>
+                      )}
+                    />
+                    {form.watch('volcengine_asset_auth') === true && (
+                      <FormField
+                        control={form.control}
+                        name='volcengine_asset_group_id'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Asset group ID')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder='group-20260520175050-cskhp'
+                                {...field}
+                                value={field.value || ''}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                'Optional. Example: group-20260520175050-cskhp. Empty means auto-create and reuse.'
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     )}
-                  />
+                  </>
                 )}
 
                 {/* Coze (type 49) */}
@@ -3790,6 +3850,281 @@ export function ChannelMutateDrawer({
                                 )}
                               </>
                             )}
+                          </div>
+                        </div>
+
+                        <div className='mt-4 space-y-3 rounded-lg border p-4'>
+                          <SubHeading
+                            title={t('Upstream Price Sync (Aistarslab)')}
+                            icon={<RefreshCw className='h-3.5 w-3.5' />}
+                          />
+                          <FormDescription>
+                            {t(
+                              'Fetch live prices from OpenAPI /generation/config, apply markup, and write ModelPrice / per-second billing. Recommended with model auto-sync for channels like Aistarslab.'
+                            )}
+                          </FormDescription>
+                          <div className='divide-border space-y-0 divide-y border-y'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_sync_enabled'
+                              render={({ field }) => (
+                                <FormItem className='flex items-center justify-between px-4 py-3'>
+                                  <div className='space-y-0.5'>
+                                    <FormLabel>
+                                      {t('Enable upstream price sync')}
+                                    </FormLabel>
+                                    <FormDescription>
+                                      {t(
+                                        'Periodically sync upstream video/image prices into local pricing'
+                                      )}
+                                    </FormDescription>
+                                  </div>
+                                  <FormControl>
+                                    <Switch
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                          <div className='grid gap-3 sm:grid-cols-2'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_markup_percent'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Price markup percent')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type='number'
+                                      min={0}
+                                      max={1000}
+                                      step='1'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      value={field.value ?? 20}
+                                      onChange={(e) =>
+                                        field.onChange(
+                                          e.target.value === ''
+                                            ? 20
+                                            : Number(e.target.value)
+                                        )
+                                      }
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'e.g. 20 means sell at upstream price × 1.2'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_sync_interval_minutes'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Price sync interval (minutes)')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type='number'
+                                      min={5}
+                                      max={1440}
+                                      step='1'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      value={field.value ?? 60}
+                                      onChange={(e) =>
+                                        field.onChange(
+                                          e.target.value === ''
+                                            ? 60
+                                            : Number(e.target.value)
+                                        )
+                                      }
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t('Default 60 minutes')}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_price_credits_per_yuan'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Credits per yuan')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type='number'
+                                      min={1}
+                                      step='1'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      value={field.value ?? 100}
+                                      onChange={(e) =>
+                                        field.onChange(
+                                          e.target.value === ''
+                                            ? 100
+                                            : Number(e.target.value)
+                                        )
+                                      }
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'Aistarslab default: 100 credits = 1 CNY'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_openapi_base_url'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('OpenAPI base URL (optional)')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      placeholder='https://api.video.aistarslab.com/openapi'
+                                      disabled={!upstreamPriceSyncEnabled}
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'Leave empty to derive from channel API address (/openai → /openapi)'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        </div>
+
+                        <div className='mt-4 space-y-3 rounded-lg border p-4'>
+                          <SubHeading
+                            title={t('Public model alias')}
+                            icon={<Eye className='h-3.5 w-3.5' />}
+                          />
+                          <FormDescription>
+                            {t(
+                              'Hide upstream IDs like 47:seedance-2.0 behind public aliases written into model mapping. Recommended style: slug (e.g. xc-seedance-2.0-d8).'
+                            )}
+                          </FormDescription>
+                          <div className='divide-border space-y-0 divide-y border-y'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_public_alias_enabled'
+                              render={({ field }) => (
+                                <FormItem className='flex items-center justify-between px-4 py-3'>
+                                  <div className='space-y-0.5'>
+                                    <FormLabel>
+                                      {t('Enable public model aliases')}
+                                    </FormLabel>
+                                    <FormDescription>
+                                      {t(
+                                        'Expose aliases on /v1/models; map them back to upstream IDs automatically'
+                                      )}
+                                    </FormDescription>
+                                  </div>
+                                  <FormControl>
+                                    <Switch
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                          <div className='grid gap-3 sm:grid-cols-2'>
+                            <FormField
+                              control={form.control}
+                              name='upstream_public_alias_prefix'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Alias prefix')}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      placeholder='xc'
+                                      disabled={!upstreamPublicAliasEnabled}
+                                      value={field.value ?? 'xc'}
+                                      onChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                  <FormDescription>
+                                    {t(
+                                      'e.g. xc → xc-seedance-2.0-d8; gz → gz-ch47-seedance-2.0'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name='upstream_public_alias_style'
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    {t('Alias style')}
+                                  </FormLabel>
+                                  <Select
+                                    value={field.value ?? 'slug'}
+                                    onValueChange={field.onChange}
+                                    disabled={!upstreamPublicAliasEnabled}
+                                  >
+                                    <FormControl>
+                                      <SelectTrigger>
+                                        <SelectValue
+                                          placeholder={t('Select alias style')}
+                                        />
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent alignItemWithTrigger={false}>
+                                      <SelectGroup>
+                                        <SelectItem value='slug'>
+                                          {t(
+                                            'slug (recommended, hides channel id)'
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value='channel_slug'>
+                                          {t(
+                                            'channel_slug (keeps channel number)'
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value='opaque'>
+                                          {t('opaque (hash only)')}
+                                        </SelectItem>
+                                      </SelectGroup>
+                                    </SelectContent>
+                                  </Select>
+                                  <FormDescription>
+                                    {t(
+                                      'slug hides 47:; channel_slug ≈ gz-ch47-seedance-2-0; opaque is least revealing'
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                           </div>
                         </div>
                       </div>

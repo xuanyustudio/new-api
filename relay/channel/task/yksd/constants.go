@@ -43,6 +43,15 @@ func isYkSdPerSecondModel(modelName string) bool {
 	return u == "sd_2.0_special" || u == "sd_2.0_discount"
 }
 
+// ykSdPriceModel prefers the mapped upstream model so a public alias still
+// uses special/discount per-second and reference-video rules.
+func ykSdPriceModel(originModel, upstreamModel string) string {
+	if isYkSdPerSecondModel(upstreamModel) {
+		return upstreamModel
+	}
+	return originModel
+}
+
 func allowedResolutions(upstreamModel string) map[string]struct{} {
 	switch resolveUpstreamModel(upstreamModel) {
 	case "sd_2.0_special":

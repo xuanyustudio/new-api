@@ -33,6 +33,16 @@ export const useNavigation = (t, docsLink, headerNavModules) => {
     // 使用传入的配置或默认配置
     const modules = headerNavModules || defaultModules;
 
+    // 工作台：优先站内文档页；仅当配置了 http(s) 外链时才新窗口打开
+    const externalDocs =
+      typeof docsLink === 'string' && /^https?:\/\//i.test(docsLink.trim())
+        ? docsLink.trim()
+        : '';
+    const internalDocs =
+      typeof docsLink === 'string' && docsLink.trim().startsWith('/')
+        ? docsLink.trim()
+        : '/about';
+
     const allLinks = [
       {
         text: t('首页'),
@@ -49,16 +59,18 @@ export const useNavigation = (t, docsLink, headerNavModules) => {
         itemKey: 'pricing',
         to: '/pricing',
       },
-      ...(docsLink
-        ? [
-            {
-              text: t('工作台'),
-              itemKey: 'docs',
-              isExternal: true,
-              externalLink: docsLink,
-            },
-          ]
-        : []),
+      externalDocs
+        ? {
+            text: t('工作台'),
+            itemKey: 'docs',
+            isExternal: true,
+            externalLink: externalDocs,
+          }
+        : {
+            text: t('工作台'),
+            itemKey: 'docs',
+            to: internalDocs,
+          },
       {
         text: t('关于'),
         itemKey: 'about',
@@ -69,7 +81,8 @@ export const useNavigation = (t, docsLink, headerNavModules) => {
     // 根据配置过滤导航链接
     return allLinks.filter((link) => {
       if (link.itemKey === 'docs') {
-        return docsLink && modules.docs;
+        // docs 模块默认开启；未显式关闭即展示（站内 /about，无需外链）
+        return modules.docs !== false;
       }
       if (link.itemKey === 'pricing') {
         // 支持新的pricing配置格式

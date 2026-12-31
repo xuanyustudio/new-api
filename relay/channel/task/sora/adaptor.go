@@ -158,6 +158,35 @@ func (a *TaskAdaptor) BuildRequestHeader(c *gin.Context, req *http.Request, info
 	return nil
 }
 
+func (a *TaskAdaptor) finalizeJSONVideoBody(c *gin.Context, info *relaycommon.RelayInfo, bodyMap map[string]interface{}, rawHint []byte) (io.Reader, error) {
+	bodyMap["model"] = info.UpstreamModelName
+	if len(rawHint) > 0 {
+		normalizeVolcOfficialInBodyMap(bodyMap, rawHint)
+	}
+	normalizeVideoBodyMap(bodyMap, info)
+	syncVideoDurationFields(bodyMap)
+	if a.facePass {
+		inURLs := facepass.CollectImageURLs(bodyMap, openaiImageURLBodyKeys)
+		dataBlobs := collectDataURLImageBlobs(bodyMap, openaiImageURLBodyKeys)
+		common.SysLog(fmt.Sprintf("[openai_face_pass] json facePass=%v singleEye=%v size=%d image_urls=%d data_urls=%d: %s",
+			a.facePass, a.faceOpts.SingleEye, a.faceOpts.Size, len(inURLs), len(dataBlobs), strings.Join(inURLs, " | ")))
+		if len(inURLs) > 0 || len(dataBlobs) > 0 {
+			if err := applyOpenaiFacePassJSON(bodyMap, a.proxy, a.faceOpts); err != nil {
+				return nil, errors.Wrap(err, "openai_face_pass_failed")
+			}
+		}
+	} else if hasJSONImages(bodyMap) {
+		inURLs := facepass.CollectImageURLs(bodyMap, openaiImageURLBodyKeys)
+		common.SysLog(fmt.Sprintf("[openai_face_pass] skipped; upstream will use: %s", strings.Join(inURLs, " | ")))
+	}
+	newBody, err := common.Marshal(bodyMap)
+	if err != nil {
+		return nil, errors.Wrap(err, "marshal_video_body_failed")
+	}
+	c.Request.Header.Set("Content-Type", "application/json")
+	return bytes.NewReader(newBody), nil
+}
+
 func (a *TaskAdaptor) BuildRequestBody(c *gin.Context, info *relaycommon.RelayInfo) (io.Reader, error) {
 	storage, err := common.GetBodyStorage(c)
 	if err != nil {
@@ -172,25 +201,7 @@ func (a *TaskAdaptor) BuildRequestBody(c *gin.Context, info *relaycommon.RelayIn
 	if strings.HasPrefix(contentType, "application/json") {
 		var bodyMap map[string]interface{}
 		if err := common.Unmarshal(cachedBody, &bodyMap); err == nil {
-			bodyMap["model"] = info.UpstreamModelName
-			normalizeVolcOfficialInBodyMap(bodyMap, cachedBody)
-			syncVideoDurationFields(bodyMap)
-			if a.facePass {
-				inURLs := facepass.CollectImageURLs(bodyMap, openaiImageURLBodyKeys)
-				common.SysLog(fmt.Sprintf("[openai_face_pass] json facePass=%v singleEye=%v size=%d image_urls=%d: %s",
-					a.facePass, a.faceOpts.SingleEye, a.faceOpts.Size, len(inURLs), strings.Join(inURLs, " | ")))
-				if len(inURLs) > 0 {
-					if err := applyOpenaiFacePassJSON(bodyMap, a.proxy, a.faceOpts); err != nil {
-						return nil, errors.Wrap(err, "openai_face_pass_failed")
-					}
-				}
-			} else if hasJSONImages(bodyMap) {
-				inURLs := facepass.CollectImageURLs(bodyMap, openaiImageURLBodyKeys)
-				common.SysLog(fmt.Sprintf("[openai_face_pass] skipped; upstream will use: %s", strings.Join(inURLs, " | ")))
-			}
-			if newBody, err := common.Marshal(bodyMap); err == nil {
-				return bytes.NewReader(newBody), nil
-			}
+			return a.finalizeJSONVideoBody(c, info, bodyMap, cachedBody)
 		}
 		return bytes.NewReader(cachedBody), nil
 	}
@@ -199,6 +210,16 @@ func (a *TaskAdaptor) BuildRequestBody(c *gin.Context, info *relaycommon.RelayIn
 		formData, err := common.ParseMultipartFormReusable(c)
 		if err != nil {
 			return bytes.NewReader(cachedBody), nil
+		}
+
+		// Unify: text-only multipart (and aistarslab always) → JSON so clients
+		// need not special-case models that reject multipart or want ratios.
+		if shouldConvertMultipartToJSON(info, formData) {
+			bodyMap, err := multipartFormToBodyMap(formData, info.UpstreamModelName)
+			if err != nil {
+				return nil, errors.Wrap(err, "multipart_to_json_failed")
+			}
+			return a.finalizeJSONVideoBody(c, info, bodyMap, nil)
 		}
 
 		if a.facePass && multipartHasImages(formData) {
@@ -226,6 +247,10 @@ func (a *TaskAdaptor) BuildRequestBody(c *gin.Context, info *relaycommon.RelayIn
 			if vals := formData.Value["seconds"]; len(vals) > 0 {
 				durationVal = strings.TrimSpace(vals[0])
 			}
+		}
+		// Normalize size on multipart path too (ratio → WxH) for OhMyBB etc.
+		if vals := formData.Value["size"]; len(vals) > 0 {
+			formData.Value["size"] = []string{mapAspectRatioToPixelSize(vals[0])}
 		}
 		for key, values := range formData.Value {
 			if key == "model" {
@@ -347,10 +372,28 @@ func (a *TaskAdaptor) DoResponse(c *gin.Context, resp *http.Response, info *rela
 	}
 	_ = resp.Body.Close()
 
+	status := http.StatusInternalServerError
+	if resp != nil && resp.StatusCode > 0 {
+		status = resp.StatusCode
+	}
+
 	// Parse Sora response
 	var dResp responseTask
 	if err := common.Unmarshal(responseBody, &dResp); err != nil {
+		if msg := extractUpstreamVideoError(responseBody); msg != "" {
+			taskErr = service.TaskErrorWrapper(fmt.Errorf("%s", msg), "upstream_error", status)
+			return
+		}
 		taskErr = service.TaskErrorWrapper(errors.Wrapf(err, "body: %s", responseBody), "unmarshal_response_body_failed", http.StatusInternalServerError)
+		return
+	}
+
+	if dResp.Error != nil && strings.TrimSpace(dResp.Error.Message) != "" && dResp.ID == "" && dResp.TaskID == "" {
+		code := dResp.Error.Code
+		if code == "" {
+			code = "upstream_error"
+		}
+		taskErr = service.TaskErrorWrapper(fmt.Errorf("%s", dResp.Error.Message), code, status)
 		return
 	}
 
@@ -359,6 +402,14 @@ func (a *TaskAdaptor) DoResponse(c *gin.Context, resp *http.Response, info *rela
 		upstreamID = dResp.TaskID
 	}
 	if upstreamID == "" {
+		if msg := extractUpstreamVideoError(responseBody); msg != "" {
+			taskErr = service.TaskErrorWrapper(fmt.Errorf("%s", msg), "upstream_error", status)
+			return
+		}
+		if status >= 400 {
+			taskErr = service.TaskErrorWrapper(fmt.Errorf("upstream returned status %d", status), "upstream_error", status)
+			return
+		}
 		taskErr = service.TaskErrorWrapper(fmt.Errorf("task_id is empty"), "invalid_response", http.StatusInternalServerError)
 		return
 	}
@@ -450,7 +501,7 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 }
 
 func extractSoraResultURL(respBody []byte) string {
-	for _, path := range []string{"url", "video_url", "metadata.url", "metadata.video_url"} {
+	for _, path := range []string{"url", "video_url", "metadata.result_url", "metadata.url", "metadata.video_url"} {
 		u := strings.TrimSpace(gjson.GetBytes(respBody, path).String())
 		if u != "" && strings.HasPrefix(u, "http") && !isAuthGatedVideoContentURL(u) {
 			return u

@@ -46,13 +46,13 @@ func TestAPIOrigin_StripsSuffix(t *testing.T) {
 
 func TestNormalizeCreateBody_KeepsWatermarkAndValidatesResolution(t *testing.T) {
 	body := map[string]interface{}{
-		"model":     "seedance2.0-yk-special",
-		"prompt":    "hi",
-		"seconds":   "8",
-		"ratio":     "16:9",
-		"images":    []interface{}{"https://example.com/a.png"},
-		"watermark": true,
-		"seed":      -1,
+		"model":      "seedance2.0-yk-special",
+		"prompt":     "hi",
+		"seconds":    "8",
+		"ratio":      "16:9",
+		"images":     []interface{}{"https://example.com/a.png"},
+		"watermark":  true,
+		"seed":       -1,
 		"resolution": "720p",
 	}
 	if err := normalizeCreateBody(body, "seedance2.0-yk-special"); err != nil {
@@ -69,6 +69,36 @@ func TestNormalizeCreateBody_KeepsWatermarkAndValidatesResolution(t *testing.T) 
 	}
 	if body["seed"] != -1 {
 		t.Fatalf("seed=%v", body["seed"])
+	}
+
+	sized := map[string]interface{}{
+		"model":   "doubao-seedance-2.0",
+		"prompt":  "A single blue dot moving slowly on a white background.",
+		"seconds": "4",
+		"size":    "1280x720",
+	}
+	if err := normalizeCreateBody(sized, "sd_2.0_special"); err != nil {
+		t.Fatal(err)
+	}
+	if sized["resolution"] != "720p" {
+		t.Fatalf("resolution=%v", sized["resolution"])
+	}
+	if sized["aspect_ratio"] != "16:9" {
+		t.Fatalf("aspect_ratio=%v", sized["aspect_ratio"])
+	}
+	if sized["duration"] != 4 {
+		t.Fatalf("duration=%v", sized["duration"])
+	}
+	if _, ok := sized["size"]; ok {
+		t.Fatal("size should be removed after mapping")
+	}
+
+	portrait := map[string]interface{}{"size": "720x1280"}
+	if err := normalizeCreateBody(portrait, "sd_2.0_special"); err != nil {
+		t.Fatal(err)
+	}
+	if portrait["resolution"] != "720p" || portrait["aspect_ratio"] != "9:16" {
+		t.Fatalf("portrait resolution=%v aspect=%v", portrait["resolution"], portrait["aspect_ratio"])
 	}
 
 	bad := map[string]interface{}{"resolution": "480p"}
@@ -278,6 +308,25 @@ func TestParseTaskResult_Completed(t *testing.T) {
 	}
 	if info.Status != model.TaskStatusSuccess || info.Url != "https://example.com/v.mp4" {
 		t.Fatalf("%+v", info)
+	}
+}
+
+func TestConvertToOpenAIVideoKeepsTaskID(t *testing.T) {
+	a := &TaskAdaptor{}
+	raw, err := a.ConvertToOpenAIVideo(&model.Task{
+		TaskID: "task_compat",
+		Status: model.TaskStatusInProgress,
+		Data:   []byte(`{"status":"processing"}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]interface{}
+	if err := common.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["id"] != "task_compat" || got["task_id"] != "task_compat" {
+		t.Fatalf("video=%s", raw)
 	}
 }
 

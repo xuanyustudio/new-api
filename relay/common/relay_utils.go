@@ -212,6 +212,11 @@ func ValidateMultipartDirect(c *gin.Context, info *RelayInfo) *dto.TaskError {
 	if req.HasImage() {
 		hasInputReference = true
 	}
+	// File parts (input_reference=@file.png) are not unmarshaled into req.Images;
+	// detect them so image-to-video is billed/routed as Generate, not TextGenerate.
+	if !hasInputReference && multipartFormHasImageFiles(c) {
+		hasInputReference = true
+	}
 
 	if taskErr := validatePrompt(prompt, req.Content); taskErr != nil {
 		return taskErr
@@ -243,6 +248,43 @@ func ValidateMultipartDirect(c *gin.Context, info *RelayInfo) *dto.TaskError {
 	storeTaskRequest(c, info, action, req)
 
 	return nil
+}
+
+var multipartImageFileKeys = []string{
+	"input_reference", "image", "images", "reference_images", "referenceImages", "file",
+}
+
+func multipartFormHasImageFiles(c *gin.Context) bool {
+	if c == nil || c.Request == nil {
+		return false
+	}
+	ct := c.GetHeader("Content-Type")
+	if !strings.Contains(ct, "multipart/form-data") {
+		return false
+	}
+	form, err := common.ParseMultipartFormReusable(c)
+	if err != nil || form == nil {
+		return false
+	}
+	for _, key := range multipartImageFileKeys {
+		if len(form.File[key]) > 0 {
+			return true
+		}
+	}
+	for name, fhs := range form.File {
+		if len(fhs) == 0 {
+			continue
+		}
+		lower := strings.ToLower(name)
+		if strings.Contains(lower, "image") || strings.Contains(lower, "reference") {
+			return true
+		}
+		ct := strings.ToLower(fhs[0].Header.Get("Content-Type"))
+		if strings.HasPrefix(ct, "image/") {
+			return true
+		}
+	}
+	return false
 }
 
 // parseBoolFlexible converts common form representations of bool to a bool value.

@@ -9,6 +9,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+func hideUpstreamCostMultiplier(pricing []model.Pricing) []model.Pricing {
+	if len(pricing) == 0 {
+		return pricing
+	}
+	cleaned := make([]model.Pricing, len(pricing))
+	copy(cleaned, pricing)
+	for i := range cleaned {
+		cleaned[i].UpstreamCostMultiplier = nil
+	}
+	return cleaned
+}
+
 func filterPricingByUsableGroups(pricing []model.Pricing, usableGroup map[string]string) []model.Pricing {
 	if len(pricing) == 0 {
 		return pricing
@@ -57,6 +69,8 @@ func GetPricing(c *gin.Context) {
 
 	usableGroup = service.GetUserUsableGroups(group)
 	pricing = filterPricingByUsableGroups(pricing, usableGroup)
+	// Public marketplace must not expose upstream settlement multipliers.
+	pricing = hideUpstreamCostMultiplier(pricing)
 	// check groupRatio contains usableGroup
 	for group := range ratio_setting.GetGroupRatioCopy() {
 		if _, ok := usableGroup[group]; !ok {

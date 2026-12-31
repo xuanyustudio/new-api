@@ -227,6 +227,11 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 	// 8. 构建请求体
 	requestBody, err := adaptor.BuildRequestBody(c, info)
 	if err != nil {
+		// Parameter errors are local. Returning 500 makes task failover retry and
+		// replace the real reason with "no more failover channels".
+		if strings.Contains(err.Error(), "is not supported for model") {
+			return nil, service.TaskErrorWrapperLocal(err, "invalid_request", http.StatusBadRequest)
+		}
 		return nil, service.TaskErrorWrapper(err, "build_request_failed", http.StatusInternalServerError)
 	}
 	// Persist upstream create body for same-channel async resubmit when adaptor did not set it.
@@ -399,7 +404,7 @@ func sunoFetchRespBodyBuilder(c *gin.Context) (respBody []byte, taskResp *dto.Ta
 			return
 		}
 		for _, task := range taskModels {
-			tasks = append(tasks, TaskModel2Dto(task))
+			tasks = append(tasks, PublicTaskDto(task))
 		}
 	} else {
 		tasks = make([]any, 0)
@@ -427,7 +432,7 @@ func sunoFetchByIDRespBodyBuilder(c *gin.Context) (respBody []byte, taskResp *dt
 
 	respBody, err = common.Marshal(dto.TaskResponse[any]{
 		Code: "success",
-		Data: TaskModel2Dto(originTask),
+		Data: PublicTaskDto(originTask),
 	})
 	return
 }
@@ -485,7 +490,7 @@ func videoFetchByIDRespBodyBuilder(c *gin.Context) (respBody []byte, taskResp *d
 	// 通用 TaskDto 格式
 	respBody, err = common.Marshal(dto.TaskResponse[any]{
 		Code: "success",
-		Data: TaskModel2Dto(originTask),
+		Data: PublicTaskDto(originTask),
 	})
 	if err != nil {
 		taskResp = service.TaskErrorWrapper(err, "marshal_response_failed", http.StatusInternalServerError)
@@ -639,4 +644,69 @@ func TaskModel2Dto(task *model.Task) *dto.TaskDto {
 		Username:   task.Username,
 		Data:       data,
 	}
+}
+
+// PublicTaskDto is the task payload returned to API callers.
+func PublicTaskDto(task *model.Task) *dto.TaskDto {
+	item := TaskModel2Dto(task)
+	HidePublicUpstreamTaskFields(item)
+	return item
+}
+
+// HidePublicUpstreamTaskFields removes channel, mapped upstream model, and settlement cost
+// from a task payload shown to end users.
+func HidePublicUpstreamTaskFields(taskDto *dto.TaskDto) {
+	if taskDto == nil {
+		return
+	}
+	taskDto.ChannelId = 0
+	switch props := taskDto.Properties.(type) {
+	case model.Properties:
+		props.UpstreamModelName = ""
+		taskDto.Properties = props
+	}
+	taskDto.Data = scrubUpstreamCostJSON(taskDto.Data)
+}
+
+func scrubUpstreamCostJSON(data []byte) []byte {
+	if len(data) == 0 {
+		return data
+	}
+	var root any
+	if err := common.Unmarshal(data, &root); err != nil {
+		return data
+	}
+	if !scrubUpstreamCostValue(root) {
+		return data
+	}
+	out, err := common.Marshal(root)
+	if err != nil {
+		return data
+	}
+	return out
+}
+
+func scrubUpstreamCostValue(v any) bool {
+	changed := false
+	switch node := v.(type) {
+	case map[string]any:
+		for key, child := range node {
+			switch key {
+			case "cost", "cost_usd", "upstream_cost", "upstream_cost_usd", "upstream_cost_multiplier":
+				delete(node, key)
+				changed = true
+			default:
+				if scrubUpstreamCostValue(child) {
+					changed = true
+				}
+			}
+		}
+	case []any:
+		for _, child := range node {
+			if scrubUpstreamCostValue(child) {
+				changed = true
+			}
+		}
+	}
+	return changed
 }

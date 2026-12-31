@@ -12,6 +12,8 @@ func TestNormalizeResolutionTier(t *testing.T) {
 		{"720p", ResolutionTier720p},
 		{"720P", ResolutionTier720p},
 		{"1080", ResolutionTier1080p},
+		{"2k", ResolutionTier2K},
+		{"2K", ResolutionTier2K},
 		{"4K", ResolutionTier4K},
 		{"2160p", ResolutionTier4K},
 		{"1280x720", ResolutionTier720p},
