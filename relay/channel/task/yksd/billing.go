@@ -138,7 +138,11 @@ func referenceVideoBillingRatio(info *relaycommon.RelayInfo, body map[string]int
 	if info == nil || !hasBillableReferenceVideo(body) || info.PriceData.ModelPrice <= 0 {
 		return 0, false
 	}
-	price, ok := referenceVideoYuanPerSecond(info.OriginModelName, resolutionTierFromBody(body))
+	upstreamModel := ""
+	if info.ChannelMeta != nil {
+		upstreamModel = info.UpstreamModelName
+	}
+	price, ok := referenceVideoYuanPerSecond(ykSdPriceModel(info.OriginModelName, upstreamModel), resolutionTierFromBody(body))
 	if !ok {
 		return 0, false
 	}
@@ -209,7 +213,8 @@ func adjustYkSdBillingOnComplete(task *model.Task, taskResult *relaycommon.TaskI
 	if bc := task.PrivateData.BillingContext; bc != nil && bc.OriginModelName != "" {
 		modelName = bc.OriginModelName
 	}
-	if !billing_setting.IsPerSecondModel(modelName) && !isYkSdPerSecondModel(modelName) {
+	priceModel := ykSdPriceModel(modelName, task.Properties.UpstreamModelName)
+	if !billing_setting.IsPerSecondModel(modelName) && !isYkSdPerSecondModel(priceModel) {
 		return 0
 	}
 	formula := ykSdFormulaQuota(task)

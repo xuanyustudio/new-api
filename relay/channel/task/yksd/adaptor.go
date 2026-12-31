@@ -430,7 +430,12 @@ func extractErrorMessage(raw string) string {
 }
 
 func (a *TaskAdaptor) EstimateBilling(c *gin.Context, info *relaycommon.RelayInfo) map[string]float64 {
-	if !billing_setting.IsPerSecondModel(info.OriginModelName) && !isYkSdPerSecondModel(info.OriginModelName) {
+	upstreamModel := ""
+	if info.ChannelMeta != nil {
+		upstreamModel = info.UpstreamModelName
+	}
+	priceModel := ykSdPriceModel(info.OriginModelName, upstreamModel)
+	if !billing_setting.IsPerSecondModel(info.OriginModelName) && !isYkSdPerSecondModel(priceModel) {
 		return nil
 	}
 	var body map[string]interface{}

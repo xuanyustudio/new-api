@@ -187,3 +187,23 @@ func TestEstimateBilling2kAnd4kReferenceVideo(t *testing.T) {
 		}
 	}
 }
+
+func TestMappedPublicNameUsesSpecialReferenceVideoPrice(t *testing.T) {
+	info := &relaycommon.RelayInfo{
+		OriginModelName: "doubao-seedance-2.0",
+		ChannelMeta:     &relaycommon.ChannelMeta{UpstreamModelName: "sd_2.0_special"},
+	}
+	info.PriceData = types.PriceData{ModelPrice: 0.48}
+	body := map[string]interface{}{
+		"resolution":       "720p",
+		"reference_videos": []interface{}{"https://example.com/a.mp4"},
+	}
+	ratio, ok := referenceVideoBillingRatio(info, body)
+	if !ok {
+		t.Fatal("expected mapped public name to use special reference-video price")
+	}
+	got := 0.48 * ratio
+	if got < 1.269 || got > 1.271 {
+		t.Fatalf("effective=%v want 1.27", got)
+	}
+}
