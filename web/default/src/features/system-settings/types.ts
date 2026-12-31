@@ -278,6 +278,16 @@ export type BillingSettings = {
   XunhuAliAppSecret: string
   XunhuUnitPrice: number
   XunhuMinTopUp: number
+  WechatPayEnabled: boolean
+  WechatPayAppId: string
+  WechatPayMchId: string
+  WechatPayApiV3Key: string
+  WechatPaySerialNo: string
+  WechatPayPrivateKey: string
+  WechatPayPublicKey: string
+  WechatPayPublicKeyId: string
+  WechatPayUnitPrice: number
+  WechatPayMinTopUp: number
   'checkin_setting.enabled': boolean
   'checkin_setting.min_quota': number
   'checkin_setting.max_quota': number

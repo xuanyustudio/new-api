@@ -24,6 +24,7 @@ import {
   calculateStripeAmount,
   calculateWaffoPancakeAmount,
   calculateXunhuAmount,
+  calculateWechatPayAmount,
   requestPayment,
   requestStripePayment,
   isApiSuccess,
@@ -32,6 +33,7 @@ import {
   isStripePayment,
   isWaffoPancakePayment,
   isXunhuPayment,
+  isWechatPayPayment,
   submitPaymentForm,
 } from '../lib'
 
@@ -53,13 +55,16 @@ export function usePayment() {
         const isStripe = isStripePayment(paymentType)
         const isPancake = isWaffoPancakePayment(paymentType)
         const isXunhu = isXunhuPayment(paymentType)
+        const isWechatPay = isWechatPayPayment(paymentType)
         const response = isStripe
           ? await calculateStripeAmount({ amount: topupAmount })
           : isPancake
             ? await calculateWaffoPancakeAmount({ amount: topupAmount })
             : isXunhu
               ? await calculateXunhuAmount({ amount: topupAmount })
-              : await calculateAmount({ amount: topupAmount })
+              : isWechatPay
+                ? await calculateWechatPayAmount({ amount: topupAmount })
+                : await calculateAmount({ amount: topupAmount })
 
         if (isApiSuccess(response) && response.data) {
           const calculatedAmount = parseFloat(response.data)

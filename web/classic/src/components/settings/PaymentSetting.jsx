@@ -26,6 +26,7 @@ import SettingsPaymentGatewayCreem from '../../pages/Setting/Payment/SettingsPay
 import SettingsPaymentGatewayWaffo from '../../pages/Setting/Payment/SettingsPaymentGatewayWaffo';
 import SettingsPaymentGatewayWaffoPancake from '../../pages/Setting/Payment/SettingsPaymentGatewayWaffoPancake';
 import SettingsPaymentGatewayXunhu from '../../pages/Setting/Payment/SettingsPaymentGatewayXunhu';
+import SettingsPaymentGatewayWechatPay from '../../pages/Setting/Payment/SettingsPaymentGatewayWechatPay';
 import { API, showError, showSuccess, toBoolean } from '../../helpers';
 import { useTranslation } from 'react-i18next';
 import RiskAcknowledgementModal from '../common/modals/RiskAcknowledgementModal';
@@ -62,6 +63,17 @@ const PaymentSetting = () => {
     XunhuAliAppSecret: '',
     XunhuUnitPrice: 1.0,
     XunhuMinTopUp: 1,
+
+    WechatPayEnabled: false,
+    WechatPayAppId: '',
+    WechatPayMchId: '',
+    WechatPayApiV3Key: '',
+    WechatPaySerialNo: '',
+    WechatPayPrivateKey: '',
+    WechatPayPublicKey: '',
+    WechatPayPublicKeyId: '',
+    WechatPayUnitPrice: 1.0,
+    WechatPayMinTopUp: 1,
 
     WaffoPancakeEnabled: false,
     WaffoPancakeSandbox: false,
@@ -183,6 +195,8 @@ const PaymentSetting = () => {
           case 'StripeMinTopUp':
           case 'XunhuUnitPrice':
           case 'XunhuMinTopUp':
+          case 'WechatPayUnitPrice':
+          case 'WechatPayMinTopUp':
           case 'WaffoPancakeUnitPrice':
           case 'WaffoPancakeMinTopUp':
             newInputs[item.key] = parseFloat(item.value);
@@ -341,6 +355,13 @@ const PaymentSetting = () => {
               </Tabs.TabPane>
               <Tabs.TabPane tab={t('虎皮椒设置')} itemKey='xunhu'>
                 <SettingsPaymentGatewayXunhu
+                  options={inputs}
+                  refresh={onRefresh}
+                  hideSectionTitle
+                />
+              </Tabs.TabPane>
+              <Tabs.TabPane tab={t('官方微信支付')} itemKey='wechatpay'>
+                <SettingsPaymentGatewayWechatPay
                   options={inputs}
                   refresh={onRefresh}
                   hideSectionTitle

@@ -97,6 +97,13 @@ export function isXunhuPayment(paymentType: string): boolean {
 }
 
 /**
+ * Check if payment method is official WeChat Pay
+ */
+export function isWechatPayPayment(paymentType: string): boolean {
+  return paymentType === PAYMENT_TYPES.WECHAT_PAY
+}
+
+/**
  * Get default payment type from topup info
  */
 export function getDefaultPaymentType(topupInfo: TopupInfo | null): string {
@@ -123,6 +130,10 @@ export function getDefaultPaymentType(topupInfo: TopupInfo | null): string {
 
   if (topupInfo.enable_xunhu_topup) {
     return PAYMENT_TYPES.XUNHU
+  }
+
+  if (topupInfo.enable_wechatpay_topup) {
+    return PAYMENT_TYPES.WECHAT_PAY
   }
 
   return DEFAULT_PAYMENT_TYPE
@@ -156,6 +167,10 @@ export function getMinTopupAmount(topupInfo: TopupInfo | null): number {
     return topupInfo.xunhu_min_topup || DEFAULT_MIN_TOPUP
   }
 
+  if (topupInfo.enable_wechatpay_topup) {
+    return topupInfo.wechatpay_min_topup || DEFAULT_MIN_TOPUP
+  }
+
   return DEFAULT_MIN_TOPUP
 }
 
@@ -172,7 +187,13 @@ export function getDisplayUnitPrice(
 
   // Prefer the active gateway's own unit price so CNY 1:1 display is not
   // polluted by the legacy epay Price (often ~7.3).
-  if (topupInfo.enable_xunhu_topup && !topupInfo.enable_online_topup) {
+  if (
+    (topupInfo.enable_xunhu_topup || topupInfo.enable_wechatpay_topup) &&
+    !topupInfo.enable_online_topup
+  ) {
+    if (topupInfo.enable_wechatpay_topup && !topupInfo.enable_xunhu_topup) {
+      return topupInfo.wechatpay_unit_price || 1
+    }
     return topupInfo.xunhu_unit_price || 1
   }
 
@@ -186,6 +207,10 @@ export function getDisplayUnitPrice(
 
   if (topupInfo.enable_xunhu_topup) {
     return topupInfo.xunhu_unit_price || 1
+  }
+
+  if (topupInfo.enable_wechatpay_topup) {
+    return topupInfo.wechatpay_unit_price || 1
   }
 
   return fallbackPrice

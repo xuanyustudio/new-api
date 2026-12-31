@@ -4463,6 +4463,22 @@
     "whsec_xxx 的 Webhook 签名密钥，敏感信息不显示": "Khóa chữ ký Webhook cho whsec_xxx, thông tin nhạy cảm không được hiển thị",
     "Worker地址": "Địa chỉ Worker",
     "Worker密钥": "Khóa Worker",
-    "X 也可以小于 1，当折扣用。想做\"只给输出加价\"或\"额外加固定费用\"，请直接写完整计费公式。": ""
+    "X 也可以小于 1，当折扣用。想做\"只给输出加价\"或\"额外加固定费用\"，请直接写完整计费公式。": "",
+    "官方微信支付": "WeChat Pay chính thức",
+    "保存官方微信支付设置": "Lưu cài đặt WeChat Pay chính thức",
+    "启用官方微信支付": "Bật WeChat Pay chính thức",
+    "微信支付文档": "Tài liệu WeChat Pay",
+    "商户号": "Mã người bán",
+    "商户 API 证书序列号": "Số sê-ri chứng chỉ API người bán",
+    "APIv3 密钥": "Khóa APIv3",
+    "微信支付公钥 ID": "ID khóa công khai WeChat Pay",
+    "可选，使用微信支付公钥验签时填写": "Không bắt buộc. Điền khi xác minh bằng khóa công khai WeChat Pay",
+    "商户 API 私钥": "Khóa riêng API người bán",
+    "粘贴 apiclient_key.pem 内容，留空则不修改": "Dán nội dung apiclient_key.pem. Để trống nếu không thay đổi",
+    "微信支付公钥": "Khóa công khai WeChat Pay",
+    "可选。填写后优先使用公钥验签，留空则自动下载平台证书": "Không bắt buộc. Khi điền, chữ ký được xác minh bằng khóa công khai này. Nếu để trống, chứng chỉ nền tảng sẽ được tải tự động.",
+    "请在微信商户平台开通 Native 支付，并将回调地址配置为可公网访问的 HTTPS 地址。": "Hãy bật thanh toán Native trên nền tảng người bán WeChat và đặt URL gọi lại thành địa chỉ HTTPS truy cập công khai.",
+    "管理员未开启官方微信支付！": "Quản trị viên chưa bật WeChat Pay chính thức.",
+    "请使用微信扫码支付": "Dùng WeChat quét mã để thanh toán"
   }
 }

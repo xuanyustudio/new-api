@@ -30,6 +30,7 @@ import {
   getQuotaPerUnit,
 } from '../../helpers';
 import { Modal, Toast } from '@douyinfe/semi-ui';
+import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
 import { UserContext } from '../../context/User';
 import { StatusContext } from '../../context/Status';
@@ -82,6 +83,11 @@ const TopUp = () => {
   const [xunhuPayMethods, setXunhuPayMethods] = useState([]);
   const [xunhuMinTopUp, setXunhuMinTopUp] = useState(1);
   const [xunhuUnitPrice, setXunhuUnitPrice] = useState(1);
+
+  // 官方微信支付
+  const [enableWechatPayTopUp, setEnableWechatPayTopUp] = useState(false);
+  const [wechatPayMinTopUp, setWechatPayMinTopUp] = useState(1);
+  const [wechatPayUnitPrice, setWechatPayUnitPrice] = useState(1);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [open, setOpen] = useState(false);
@@ -139,6 +145,16 @@ const TopUp = () => {
           ? 'rgba(var(--semi-green-5), 1)'
           : 'rgba(var(--semi-blue-5), 1)',
     })),
+    ...(enableWechatPayTopUp
+      ? [
+          {
+            name: t('官方微信支付'),
+            type: 'wechatpay',
+            min_topup: wechatPayMinTopUp,
+            color: 'rgba(var(--semi-green-5), 1)',
+          },
+        ]
+      : []),
   ];
 
   const getPayMethodConfig = (payment) =>
@@ -163,6 +179,9 @@ const TopUp = () => {
     }
     if (typeof payment === 'string' && payment.startsWith('xunhu:')) {
       return getXunhuAmount(value);
+    }
+    if (payment === 'wechatpay') {
+      return getWechatPayAmount(value);
     }
     return getAmount(value);
   };
@@ -232,6 +251,11 @@ const TopUp = () => {
         showError(t('管理员未开启虎皮椒充值！'));
         return;
       }
+    } else if (payment === 'wechatpay') {
+      if (!enableWechatPayTopUp) {
+        showError(t('管理员未开启官方微信支付！'));
+        return;
+      }
     } else {
       if (!enableOnlineTopUp) {
         showError(t('管理员未开启在线充值！'));
@@ -286,6 +310,17 @@ const TopUp = () => {
       setConfirmLoading(true);
       try {
         await xunhuTopUp(paymentMethod);
+      } finally {
+        setOpen(false);
+        setConfirmLoading(false);
+      }
+      return;
+    }
+
+    if (payWay === 'wechatpay') {
+      setConfirmLoading(true);
+      try {
+        await wechatPayTopUp();
       } finally {
         setOpen(false);
         setConfirmLoading(false);
@@ -564,6 +599,116 @@ const TopUp = () => {
     }
   };
 
+  const wechatPayTopUp = async () => {
+    try {
+      if (topUpCount < wechatPayMinTopUp) {
+        showError(t('充值数量不能小于') + wechatPayMinTopUp);
+        return;
+      }
+      setPaymentLoading(true);
+      const isMobile =
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent,
+        );
+      const res = await API.post('/api/user/wechatpay/pay', {
+        amount: parseInt(topUpCount),
+        client: isMobile ? 'mobile' : 'desktop',
+      });
+      if (res !== undefined) {
+        const { message, data } = res.data;
+        if (message === 'success' && data) {
+          const tradeNo = data.trade_no;
+          const startWechatPaySyncPoll = (orderId) => {
+            if (!orderId) return;
+            let attempts = 0;
+            const maxAttempts = 120;
+            const timer = setInterval(async () => {
+              attempts += 1;
+              try {
+                const syncRes = await API.post('/api/user/wechatpay/sync', {
+                  trade_no: orderId,
+                });
+                const paid =
+                  syncRes?.data?.message === 'success' &&
+                  syncRes?.data?.data?.paid === true;
+                if (paid) {
+                  clearInterval(timer);
+                  Toast.success({ content: t('支付成功') });
+                  getUserQuota().then();
+                } else if (attempts >= maxAttempts) {
+                  clearInterval(timer);
+                }
+              } catch (_) {
+                if (attempts >= maxAttempts) {
+                  clearInterval(timer);
+                }
+              }
+            }, 5000);
+          };
+
+          if (isMobile && data.h5_url) {
+            startWechatPaySyncPoll(tradeNo);
+            window.location.href = data.h5_url;
+          } else if (data.code_url) {
+            startWechatPaySyncPoll(tradeNo);
+            Modal.info({
+              title: t('请使用微信扫码支付'),
+              content: (
+                <div style={{ textAlign: 'center' }}>
+                  <QRCodeSVG value={data.code_url} size={220} />
+                  <div
+                    style={{ marginTop: 8, color: 'var(--semi-color-text-2)' }}
+                  >
+                    {t('支付完成后将自动到账')}
+                  </div>
+                </div>
+              ),
+              centered: true,
+              okText: t('关闭'),
+            });
+          } else {
+            showError(t('支付请求失败'));
+          }
+        } else {
+          showError(data || t('支付请求失败'));
+        }
+      } else {
+        showError(res);
+      }
+    } catch (e) {
+      showError(t('支付请求失败'));
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  const getWechatPayAmount = async (value) => {
+    if (value === undefined) {
+      value = topUpCount;
+    }
+    setAmountLoading(true);
+    try {
+      const res = await API.post('/api/user/wechatpay/amount', {
+        amount: parseInt(value),
+      });
+      if (res !== undefined) {
+        const { message, data } = res.data;
+        if (message === 'success') {
+          setAmount(parseFloat(data));
+        } else {
+          setAmount(0);
+          Toast.error({ content: '错误：' + data, id: 'getAmount' });
+        }
+      } else {
+        showError(res);
+      }
+    } catch (err) {
+      // amount fetch failed silently
+    } finally {
+      setAmountLoading(false);
+    }
+  };
+
   const getXunhuAmount = async (value) => {
     if (value === undefined) {
       value = topUpCount;
@@ -793,6 +938,7 @@ const TopUp = () => {
           const enableWaffoPancakeTopUp =
             data.enable_waffo_pancake_topup || false;
           const enableXunhuTopUp = data.enable_xunhu_topup || false;
+          const enableWechatPayTopUp = data.enable_wechatpay_topup || false;
           const minTopUpValue = enableOnlineTopUp
             ? data.min_topup
             : enableStripeTopUp
@@ -803,7 +949,9 @@ const TopUp = () => {
                   ? data.waffo_pancake_min_topup
                   : enableXunhuTopUp
                     ? data.xunhu_min_topup
-                    : 1;
+                    : enableWechatPayTopUp
+                      ? data.wechatpay_min_topup
+                      : 1;
           setEnableOnlineTopUp(enableOnlineTopUp);
           setEnableStripeTopUp(enableStripeTopUp);
           setEnableCreemTopUp(enableCreemTopUp);
@@ -819,10 +967,24 @@ const TopUp = () => {
           setXunhuUnitPrice(
             Number.isFinite(xunhuPrice) && xunhuPrice > 0 ? xunhuPrice : 1,
           );
-          // 仅虎皮椒时用其单价做预设/实付预览，避免误用易支付 Price(常为7.3)
-          if (enableXunhuTopUp && !enableOnlineTopUp) {
+          setEnableWechatPayTopUp(enableWechatPayTopUp);
+          setWechatPayMinTopUp(data.wechatpay_min_topup || 1);
+          const wechatPayPrice = parseFloat(data.wechatpay_unit_price);
+          setWechatPayUnitPrice(
+            Number.isFinite(wechatPayPrice) && wechatPayPrice > 0
+              ? wechatPayPrice
+              : 1,
+          );
+          // 仅虎皮椒或官方微信时用其单价做预设/实付预览，避免误用易支付 Price(常为7.3)
+          if (!enableOnlineTopUp && enableXunhuTopUp) {
             setPriceRatio(
               Number.isFinite(xunhuPrice) && xunhuPrice > 0 ? xunhuPrice : 1,
+            );
+          } else if (!enableOnlineTopUp && enableWechatPayTopUp) {
+            setPriceRatio(
+              Number.isFinite(wechatPayPrice) && wechatPayPrice > 0
+                ? wechatPayPrice
+                : 1,
             );
           }
           setMinTopUp(minTopUpValue);
@@ -853,6 +1015,12 @@ const TopUp = () => {
           // 初始化显示实付金额（按实际启用的网关计价）
           if (enableXunhuTopUp && !enableOnlineTopUp && !enableStripeTopUp) {
             getXunhuAmount(minTopUpValue);
+          } else if (
+            enableWechatPayTopUp &&
+            !enableOnlineTopUp &&
+            !enableStripeTopUp
+          ) {
+            getWechatPayAmount(minTopUpValue);
           } else if (
             enableWaffoTopUp &&
             !enableOnlineTopUp &&
@@ -928,6 +1096,33 @@ const TopUp = () => {
       searchParams.delete('show_history');
       setSearchParams(searchParams, { replace: true });
     }
+    const wechatPayTradeNo = searchParams.get('wechatpay_trade_no');
+    if (wechatPayTradeNo) {
+      let attempts = 0;
+      const timer = setInterval(async () => {
+        attempts += 1;
+        try {
+          const syncRes = await API.post('/api/user/wechatpay/sync', {
+            trade_no: wechatPayTradeNo,
+          });
+          const paid =
+            syncRes?.data?.message === 'success' &&
+            syncRes?.data?.data?.paid === true;
+          if (paid) {
+            clearInterval(timer);
+            Toast.success({ content: t('支付成功') });
+            getUserQuota().then();
+          } else if (attempts >= 120) {
+            clearInterval(timer);
+          }
+        } catch (_) {
+          if (attempts >= 120) clearInterval(timer);
+        }
+      }, 5000);
+      searchParams.delete('wechatpay_trade_no');
+      setSearchParams(searchParams, { replace: true });
+      return () => clearInterval(timer);
+    }
     const xunhuTradeNo = searchParams.get('xunhu_trade_no');
     if (xunhuTradeNo) {
       let attempts = 0;
@@ -979,12 +1174,22 @@ const TopUp = () => {
   useEffect(() => {
     if (statusState?.status) {
       // 仅虎皮椒启用时保留 xunhu 单价，不被 status.price 覆盖
-      if (!(enableXunhuTopUp && !enableOnlineTopUp)) {
+      if (
+        !(
+          (enableXunhuTopUp || enableWechatPayTopUp) &&
+          !enableOnlineTopUp
+        )
+      ) {
         setPriceRatio(statusState.status.price || 1);
       }
       setStatusLoading(false);
     }
-  }, [statusState?.status, enableXunhuTopUp, enableOnlineTopUp]);
+  }, [
+    statusState?.status,
+    enableXunhuTopUp,
+    enableWechatPayTopUp,
+    enableOnlineTopUp,
+  ]);
 
   const renderAmount = () => {
     return amount + ' ' + t('元');
@@ -1024,6 +1229,9 @@ const TopUp = () => {
     if (typeof payWay === 'string' && payWay.startsWith('xunhu:')) {
       return getXunhuAmount(value);
     }
+    if (payWay === 'wechatpay') {
+      return getWechatPayAmount(value);
+    }
     if (payWay === 'stripe') {
       return getStripeAmount(value);
     }
@@ -1036,6 +1244,9 @@ const TopUp = () => {
     if (enableXunhuTopUp && !enableOnlineTopUp && !enableStripeTopUp) {
       return getXunhuAmount(value);
     }
+    if (enableWechatPayTopUp && !enableOnlineTopUp && !enableStripeTopUp) {
+      return getWechatPayAmount(value);
+    }
     if (enableWaffoTopUp && !enableOnlineTopUp && !enableStripeTopUp) {
       return getWaffoAmount(value);
     }
@@ -1047,6 +1258,9 @@ const TopUp = () => {
     }
     if (enableXunhuTopUp) {
       return getXunhuAmount(value);
+    }
+    if (enableWechatPayTopUp) {
+      return getWechatPayAmount(value);
     }
     return getAmount(value);
   };
@@ -1115,9 +1329,11 @@ const TopUp = () => {
     // 计算实际支付金额，考虑折扣（priceRatio 在仅虎皮椒时已切为 XunhuUnitPrice）
     const discount = preset.discount || topupInfo.discount[preset.value] || 1.0;
     const unitPrice =
-      enableXunhuTopUp && !enableOnlineTopUp
+      !enableOnlineTopUp && enableXunhuTopUp
         ? xunhuUnitPrice || priceRatio
-        : priceRatio;
+        : !enableOnlineTopUp && enableWechatPayTopUp
+          ? wechatPayUnitPrice || priceRatio
+          : priceRatio;
     const discountedAmount = preset.value * unitPrice * discount;
     setAmount(discountedAmount);
   };
@@ -1220,6 +1436,7 @@ const TopUp = () => {
           enableWaffoTopUp={enableWaffoTopUp}
           enableWaffoPancakeTopUp={enableWaffoPancakeTopUp}
           enableXunhuTopUp={enableXunhuTopUp}
+          enableWechatPayTopUp={enableWechatPayTopUp}
           presetAmounts={presetAmounts}
           selectedPreset={selectedPreset}
           selectPresetAmount={selectPresetAmount}

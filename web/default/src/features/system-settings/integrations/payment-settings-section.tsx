@@ -71,6 +71,10 @@ import {
   XunhuSettingsSection,
   type XunhuSettingsValues,
 } from './xunhu-settings-section'
+import {
+  WechatPaySettingsSection,
+  type WechatPaySettingsValues,
+} from './wechatpay-settings-section'
 
 const paymentSchema = z.object({
   PayAddress: z.string().refine((value) => {
@@ -154,6 +158,7 @@ type PaymentSettingsSectionProps = {
   waffoDefaultValues: WaffoSettingsValues
   waffoPancakeDefaultValues: WaffoPancakeSettingsValues
   xunhuDefaultValues: XunhuSettingsValues
+  wechatPayDefaultValues: WechatPaySettingsValues
   complianceDefaults: PaymentComplianceDefaults
 }
 
@@ -162,6 +167,7 @@ export function PaymentSettingsSection({
   waffoDefaultValues,
   waffoPancakeDefaultValues,
   xunhuDefaultValues,
+  wechatPayDefaultValues,
   complianceDefaults,
 }: PaymentSettingsSectionProps) {
   const { t } = useTranslation()
@@ -1479,6 +1485,10 @@ export function PaymentSettingsSection({
       <Separator />
 
       <XunhuSettingsSection defaultValues={xunhuDefaultValues} />
+
+      <Separator />
+
+      <WechatPaySettingsSection defaultValues={wechatPayDefaultValues} />
 
       <Separator />
 

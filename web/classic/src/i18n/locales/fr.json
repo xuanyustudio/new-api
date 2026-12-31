@@ -3935,6 +3935,22 @@
     "whsec_xxx 的 Webhook 签名密钥，敏感信息不显示": "Clé de signature Webhook whsec_xxx, les informations sensibles ne sont pas affichées",
     "Worker地址": "Adresse du Worker",
     "Worker密钥": "Clé du Worker",
-    "X 也可以小于 1，当折扣用。想做\"只给输出加价\"或\"额外加固定费用\"，请直接写完整计费公式。": ""
+    "X 也可以小于 1，当折扣用。想做\"只给输出加价\"或\"额外加固定费用\"，请直接写完整计费公式。": "",
+    "官方微信支付": "WeChat Pay officiel",
+    "保存官方微信支付设置": "Enregistrer les paramètres WeChat Pay officiels",
+    "启用官方微信支付": "Activer WeChat Pay officiel",
+    "微信支付文档": "Documentation WeChat Pay",
+    "商户号": "Identifiant marchand",
+    "商户 API 证书序列号": "Numéro de série du certificat API marchand",
+    "APIv3 密钥": "Clé APIv3",
+    "微信支付公钥 ID": "ID de clé publique WeChat Pay",
+    "可选，使用微信支付公钥验签时填写": "Facultatif. À renseigner lors de la vérification avec la clé publique WeChat Pay",
+    "商户 API 私钥": "Clé privée API marchand",
+    "粘贴 apiclient_key.pem 内容，留空则不修改": "Collez le contenu de apiclient_key.pem. Laissez vide pour ne pas modifier",
+    "微信支付公钥": "Clé publique WeChat Pay",
+    "可选。填写后优先使用公钥验签，留空则自动下载平台证书": "Facultatif. Si renseignée, la signature est vérifiée avec cette clé publique. Sinon, les certificats de plateforme sont téléchargés automatiquement.",
+    "请在微信商户平台开通 Native 支付，并将回调地址配置为可公网访问的 HTTPS 地址。": "Activez le paiement Native sur la plateforme marchand WeChat et définissez l’URL de rappel sur une adresse HTTPS accessible publiquement.",
+    "管理员未开启官方微信支付！": "L’administrateur n’a pas activé WeChat Pay officiel.",
+    "请使用微信扫码支付": "Scannez avec WeChat pour payer"
   }
 }

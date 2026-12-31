@@ -135,3 +135,17 @@ func isXunhuWebhookConfigured() bool {
 func isXunhuWebhookEnabled() bool {
 	return isXunhuTopUpEnabled()
 }
+
+func isWechatPayTopUpEnabled() bool {
+	if !isPaymentComplianceConfirmed() {
+		return false
+	}
+	if !setting.WechatPayEnabled {
+		return false
+	}
+	return setting.IsWechatPayConfigured()
+}
+
+func isWechatPayWebhookEnabled() bool {
+	return isWechatPayTopUpEnabled()
+}

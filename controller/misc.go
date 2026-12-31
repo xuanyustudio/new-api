@@ -89,10 +89,11 @@ func GetStatus(c *gin.Context) {
 		"self_use_mode_enabled":         operation_setting.SelfUseModeEnabled,
 		"default_use_auto_group":        setting.DefaultUseAutoGroup,
 
-		"usd_exchange_rate": operation_setting.USDExchangeRate,
-		"price":             operation_setting.Price,
-		"stripe_unit_price": setting.StripeUnitPrice,
-		"xunhu_unit_price":  setting.XunhuUnitPrice,
+		"usd_exchange_rate":    operation_setting.USDExchangeRate,
+		"price":                operation_setting.Price,
+		"stripe_unit_price":    setting.StripeUnitPrice,
+		"xunhu_unit_price":     setting.XunhuUnitPrice,
+		"wechatpay_unit_price": setting.WechatPayUnitPrice,
 
 		// 面板启用开关
 		"api_info_enabled":      cs.ApiInfoEnabled,

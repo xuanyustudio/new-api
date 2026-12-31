@@ -4064,6 +4064,22 @@
     "yk-sd 素材网关": "yk-sd Asset Gateway",
     "将 /api/yk-sd/assets 转发到 yk-sd（或同 Base 的 KYY）渠道": "Proxy /api/yk-sd/assets to a yk-sd (or same-base KYY) channel",
     "启用 yk-sd 素材 API": "Enable yk-sd asset APIs",
-    "保存 yk-sd 素材设置": "Save yk-sd asset settings"
+    "保存 yk-sd 素材设置": "Save yk-sd asset settings",
+    "官方微信支付": "Official WeChat Pay",
+    "保存官方微信支付设置": "Save official WeChat Pay settings",
+    "启用官方微信支付": "Enable official WeChat Pay",
+    "微信支付文档": "WeChat Pay docs",
+    "商户号": "Merchant ID",
+    "商户 API 证书序列号": "Merchant API certificate serial number",
+    "APIv3 密钥": "APIv3 key",
+    "微信支付公钥 ID": "WeChat Pay public key ID",
+    "可选，使用微信支付公钥验签时填写": "Optional. Fill in when verifying with the WeChat Pay public key",
+    "商户 API 私钥": "Merchant API private key",
+    "粘贴 apiclient_key.pem 内容，留空则不修改": "Paste apiclient_key.pem. Leave blank to keep unchanged",
+    "微信支付公钥": "WeChat Pay public key",
+    "可选。填写后优先使用公钥验签，留空则自动下载平台证书": "Optional. When set, signatures are verified with this public key. Otherwise platform certificates are downloaded automatically.",
+    "请在微信商户平台开通 Native 支付，并将回调地址配置为可公网访问的 HTTPS 地址。": "Enable Native Pay in the WeChat merchant platform and set the callback URL to a publicly reachable HTTPS address.",
+    "管理员未开启官方微信支付！": "The administrator has not enabled official WeChat Pay.",
+    "请使用微信扫码支付": "Scan with WeChat to pay"
   }
 }
