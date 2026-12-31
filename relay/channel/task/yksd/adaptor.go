@@ -476,6 +476,7 @@ func (a *TaskAdaptor) GetChannelName() string {
 
 func (a *TaskAdaptor) ConvertToOpenAIVideo(originTask *model.Task) ([]byte, error) {
 	openAIVideo := originTask.ToOpenAIVideo()
+	openAIVideo.TaskID = originTask.TaskID
 	if ti, err := a.ParseTaskResult(originTask.Data); err == nil && ti != nil {
 		switch ti.Status {
 		case model.TaskStatusSuccess:

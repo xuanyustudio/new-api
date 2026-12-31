@@ -2,6 +2,7 @@ package yksd
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
@@ -46,8 +47,15 @@ func normalizeCreateBody(body map[string]interface{}, modelName string) error {
 				if ar, _ := body["aspect_ratio"].(string); strings.TrimSpace(ar) == "" {
 					body["aspect_ratio"] = size
 				}
-			} else if _, hasRes := body["resolution"]; !hasRes {
-				body["resolution"] = normalizeResolution(size)
+			} else {
+				if _, hasRes := body["resolution"]; !hasRes {
+					body["resolution"] = normalizeResolution(size)
+				}
+				if ar, _ := body["aspect_ratio"].(string); strings.TrimSpace(ar) == "" {
+					if ratio := aspectRatioFromPixelSize(size); ratio != "" {
+						body["aspect_ratio"] = ratio
+					}
+				}
 			}
 		}
 		delete(body, "size")
@@ -146,6 +154,44 @@ func normalizeResolution(res string) string {
 		return "4k"
 	}
 	return res
+}
+
+// aspectRatioFromPixelSize maps OpenAI-style WxH to the nearest common ratio.
+func aspectRatioFromPixelSize(size string) string {
+	s := strings.TrimSpace(strings.ToLower(size))
+	s = strings.ReplaceAll(s, "×", "x")
+	s = strings.ReplaceAll(s, "*", "x")
+	parts := strings.Split(s, "x")
+	if len(parts) != 2 {
+		return ""
+	}
+	w, errW := strconv.Atoi(strings.TrimSpace(parts[0]))
+	h, errH := strconv.Atoi(strings.TrimSpace(parts[1]))
+	if errW != nil || errH != nil || w <= 0 || h <= 0 {
+		return ""
+	}
+	ratio := float64(w) / float64(h)
+	candidates := []struct {
+		name  string
+		ratio float64
+	}{
+		{"1:1", 1},
+		{"4:3", 4.0 / 3.0},
+		{"3:4", 3.0 / 4.0},
+		{"16:9", 16.0 / 9.0},
+		{"9:16", 9.0 / 16.0},
+		{"21:9", 21.0 / 9.0},
+	}
+	best := ""
+	bestDiff := math.MaxFloat64
+	for _, c := range candidates {
+		diff := math.Abs(ratio - c.ratio)
+		if diff < bestDiff {
+			bestDiff = diff
+			best = c.name
+		}
+	}
+	return best
 }
 
 // normalizeSingleMediaField coerces first_image/last_image to a single string URL.
