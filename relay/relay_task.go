@@ -227,6 +227,11 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 	// 8. 构建请求体
 	requestBody, err := adaptor.BuildRequestBody(c, info)
 	if err != nil {
+		// Parameter errors are local. Returning 500 makes task failover retry and
+		// replace the real reason with "no more failover channels".
+		if strings.Contains(err.Error(), "is not supported for model") {
+			return nil, service.TaskErrorWrapperLocal(err, "invalid_request", http.StatusBadRequest)
+		}
 		return nil, service.TaskErrorWrapper(err, "build_request_failed", http.StatusInternalServerError)
 	}
 	// Persist upstream create body for same-channel async resubmit when adaptor did not set it.

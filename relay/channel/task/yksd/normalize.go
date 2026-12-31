@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/QuantumNous/new-api/setting/billing_setting"
 )
 
 // normalizeCreateBody remaps client aliases into KYY snake_case fields
@@ -129,6 +131,19 @@ func normalizeResolution(res string) string {
 	}
 	if lower == "2k" || lower == "4k" {
 		return lower
+	}
+	// OpenAI-style size, e.g. 1280x720 or 720x1280, maps to the short-side tier.
+	switch billing_setting.NormalizeResolutionTier(res) {
+	case billing_setting.ResolutionTier480p:
+		return "480p"
+	case billing_setting.ResolutionTier720p:
+		return "720p"
+	case billing_setting.ResolutionTier1080p:
+		return "1080p"
+	case billing_setting.ResolutionTier2K:
+		return "2k"
+	case billing_setting.ResolutionTier4K:
+		return "4k"
 	}
 	return res
 }

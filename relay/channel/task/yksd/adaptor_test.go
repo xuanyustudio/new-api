@@ -46,13 +46,13 @@ func TestAPIOrigin_StripsSuffix(t *testing.T) {
 
 func TestNormalizeCreateBody_KeepsWatermarkAndValidatesResolution(t *testing.T) {
 	body := map[string]interface{}{
-		"model":     "seedance2.0-yk-special",
-		"prompt":    "hi",
-		"seconds":   "8",
-		"ratio":     "16:9",
-		"images":    []interface{}{"https://example.com/a.png"},
-		"watermark": true,
-		"seed":      -1,
+		"model":      "seedance2.0-yk-special",
+		"prompt":     "hi",
+		"seconds":    "8",
+		"ratio":      "16:9",
+		"images":     []interface{}{"https://example.com/a.png"},
+		"watermark":  true,
+		"seed":       -1,
 		"resolution": "720p",
 	}
 	if err := normalizeCreateBody(body, "seedance2.0-yk-special"); err != nil {
@@ -69,6 +69,25 @@ func TestNormalizeCreateBody_KeepsWatermarkAndValidatesResolution(t *testing.T) 
 	}
 	if body["seed"] != -1 {
 		t.Fatalf("seed=%v", body["seed"])
+	}
+
+	sized := map[string]interface{}{
+		"model":   "doubao-seedance-2.0",
+		"prompt":  "A single blue dot moving slowly on a white background.",
+		"seconds": "4",
+		"size":    "1280x720",
+	}
+	if err := normalizeCreateBody(sized, "sd_2.0_special"); err != nil {
+		t.Fatal(err)
+	}
+	if sized["resolution"] != "720p" {
+		t.Fatalf("resolution=%v", sized["resolution"])
+	}
+	if sized["duration"] != 4 {
+		t.Fatalf("duration=%v", sized["duration"])
+	}
+	if _, ok := sized["size"]; ok {
+		t.Fatal("size should be removed after mapping")
 	}
 
 	bad := map[string]interface{}{"resolution": "480p"}
